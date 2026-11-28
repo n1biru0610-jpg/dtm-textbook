@@ -6,6 +6,7 @@ const res=[];const ok=(n,c,i)=>{res.push(c);console.log((c?'OK':'NG')+'  '+n+(i!
 (async()=>{
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
 const ctx=await b.newContext(MOB?{viewport:{width:W,height:H},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36'}:{viewport:{width:W,height:H}});
+await ctx.addInitScript(()=>{try{localStorage.setItem('dtm-upd','2026-11-tac')}catch(e){}}); // アップデートのお知らせは見たことにする
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/net::|Failed to load|ERR_|406|404/.test(m.text()))errs.push('console: '+m.text())});
 const rows=[];let missing=process.env.MISSING==='1';
 await pg.route(/supabase\.co/,async r=>{const u=r.request().url(),m=r.request().method();
