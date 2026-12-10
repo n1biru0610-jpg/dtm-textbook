@@ -288,40 +288,12 @@ function testTone(on){
 /* ============ レッスン 1-1 ============ */
 var state={picks:{},checked:{},solo:null,mute:{}};
 var STEPS=[
- {id:'intro',hint:'',render:function(){return ''+
-  '<p class="eyebrow">LESSON 1-1</p><h1>音楽を聴いてみよう</h1>'+
-  '<p class="lead">このコースでは、パソコンで音楽を作るための基本を、6つの章に分けて順番に学びます。最初のレッスンでは、これから作れるようになる曲を聴いて、音楽がどんな音でできているのかを確かめます。</p>'+
-  '<div class="grid2"><div class="card"><h2>このレッスンでやること</h2><ol class="list">'+
-  '<li><span class="num">1</span><span>音が聞こえるように準備する</span></li>'+
-  '<li><span class="num">2</span><span>課題曲を1回通して聴く</span></li>'+
-  '<li><span class="num">3</span><span>聞こえた音をふり返り、曲が4つの役割でできていることを確かめる</span></li></ol>'+
-  '<div class="meta"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>所要時間 約5分</span>'+
-  '<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>ヘッドホン推奨</span></div></div>'+
-  '<div class="card soft"><h2>コースの流れ</h2><ul class="chapters">'+
-  '<li><b>第1章</b>音楽のしくみ</li><li><b>第2章</b>リズム</li><li><b>第3章</b>メロディ</li><li><b>第4章</b>コード</li><li><b>第5章</b>ベース</li><li><b>第6章</b>曲の構成</li></ul>'+
-  '<div class="goal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B4561B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>最後には、この課題曲と同じしくみの曲を、自分で1曲作ります。</span></div></div></div>';
- }},
- {id:'sound',hint:'テスト音が聞こえたら、確認にチェックを入れてください',render:function(){return ''+
-  '<p class="eyebrow">STEP 2　音の準備</p><h1>音が聞こえるか確かめましょう</h1>'+
-  '<p class="lead">低い音から高い音までしっかり聞くために、ヘッドホンかイヤホンをおすすめします。テスト音を鳴らして、ちょうどよい大きさに合わせてください。</p>'+
-  '<div class="grid2"><div class="card"><h2>テスト音</h2><div class="vol"><button class="tbtn" id="tt" type="button" aria-pressed="'+T.on+'">'+(T.on?'■ 止める':'▶ テスト音を鳴らす')+'</button><div class="eq" id="eq" aria-hidden="true">'+Array(14).join('<i></i>')+'</div></div>'+
-  '<p class="note">音が出ないときは、パソコンの音量と、ミュートになっていないかを確認してください。</p></div>'+
-  '<div class="card soft"><h2>確認</h2><div class="check">'+
-  opt('heard','テスト音が聞こえた')+opt('level','大きすぎず、小さすぎない音量にした')+'</div></div></div>';
-  function opt(k,t){return '<button class="opt" type="button" data-k="'+k+'" aria-pressed="'+!!state.checked[k]+'"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>'+t+'</button>'}
- },after:function(){
-  var b=document.getElementById('tt');b.onclick=function(){testTone(!T.on);render()};
-  document.querySelectorAll('.opt').forEach(function(o){o.onclick=function(){state.checked[o.dataset.k]=!state.checked[o.dataset.k];o.setAttribute('aria-pressed',state.checked[o.dataset.k]);navSync()}});
-  var bars=document.querySelectorAll('#eq i'),arr=new Uint8Array(128);
-  var f=function(){if(!document.getElementById('eq')){P.cbs.splice(P.cbs.indexOf(f),1);return}
-    if(T.an&&T.on){T.an.getByteFrequencyData(arr);bars.forEach(function(x,i){x.style.height=(4+arr[2+i*3]/255*22)+'px'})}else bars.forEach(function(x){x.style.height='4px'})};
-  P.cbs.push(f);
- },ok:function(){return state.checked.heard&&state.checked.level},leave:function(){if(T.on)testTone(false)}},
  {id:'listen',hint:'',render:function(){return ''+
-  '<p class="eyebrow">STEP 3　聴く</p><h1>課題曲を聴いてみましょう</h1>'+
-  '<p class="lead">このコースで最後に作れるようになる曲です。まずは気楽に、最後まで通して聴いてください。どんな音が鳴っているか、少しだけ意識してみましょう。</p>'+
+  '<p class="eyebrow">LESSON 1-1</p><h1>まずは、1曲聴いてみましょう</h1>'+
+  '<p class="lead">このコースで、最後に自分で作れるようになる曲です。再生ボタンを押して、気楽に聴いてください。どんな音が鳴っているか、少しだけ意識してみましょう。</p>'+
   playerHTML('pl','mix')+
-  '<div class="listenbar"><span>聴いた時間</span><div class="lbar"><i id="lb"></i></div><span id="lbt"></span></div>';
+  '<div class="listenbar"><span>聴いた時間</span><div class="lbar"><i id="lb"></i></div><span id="lbt"></span></div>'+
+  '<p class="note" style="margin-top:14px">ヘッドホンかイヤホンで聴くのがおすすめです。音が出ないときは、パソコンの音量とミュートを確認してください。</p>';
  },after:function(){bindPlayer(document.getElementById('pl'));
   var need=function(){return Math.min(30,P.dur*.6)};
   var f=function(){var lb=document.getElementById('lb');if(!lb){P.cbs.splice(P.cbs.indexOf(f),1);return}
@@ -330,15 +302,15 @@ var STEPS=[
  },ok:function(){return P.ended||P.listened>=Math.min(30,P.dur*.6||30)},hintf:function(){return this.ok()?'':'30秒ほど聴くと、次へ進めます'},leave:function(){pause()}},
  {id:'pick',hint:'',render:function(){
   var C=[['drums','太鼓のような音','一定のリズムで、ドン・タンと鳴っている'],['bass','低くうなる音','ズーン、ブーンという、いちばん低い音'],['chords','ギターのような音','いくつかの音が重なって、ジャーンと鳴っている'],['melody','歌（メロディ）','口ずさめる、はっきりした旋律'],['piano','ピアノ','ポロンという、鍵盤の音'],['violin','バイオリン','キーッと弓でこする、なめらかな音']];
-  return '<p class="eyebrow">STEP 4　ふり返る</p><h1>どんな音が聞こえましたか？</h1>'+
+  return '<p class="eyebrow">STEP 2　ふり返る</p><h1>どんな音が聞こえましたか？</h1>'+
   '<p class="lead">聞こえたと思う音を、すべて選んでください。正解・不正解はありません。もう一度聴きながら選んでもかまいません。</p>'+
   playerHTML('pl2','mix')+'<div class="chips" style="margin-top:18px">'+C.map(function(c){return '<button class="chip" type="button" data-k="'+c[0]+'" aria-pressed="'+!!state.picks[c[0]]+'"><span class="ic">'+ICON[c[0]]+'</span><b>'+c[1]+'</b><small>'+c[2]+'</small></button>'}).join('')+'</div>';
  },after:function(){bindPlayer(document.getElementById('pl2'));
   document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){state.picks[c.dataset.k]=!state.picks[c.dataset.k];c.setAttribute('aria-pressed',state.picks[c.dataset.k]);navSync()}});
  },ok:function(){return Object.keys(state.picks).some(function(k){return state.picks[k]})},hintf:function(){return this.ok()?'':'1つ以上選ぶと、次へ進めます'},leave:function(){pause()}},
  {id:'reveal',hint:'',render:function(){
-  return '<p class="eyebrow">STEP 5　確かめる</p><h1>この曲は、4つの役割でできています'+(SONG.temp?'<span class="tmp">パートは仮の音源</span>':'')+'</h1>'+
-  '<p class="lead">再生しながら、それぞれのパートがどこで鳴っているか見てみましょう。「ソロ」でそのパートだけ、「ミュート」でそのパートを消して聴けます。</p>'+
+  return '<p class="eyebrow">STEP 3　しくみを知る</p><h1>音楽は、いくつかのパートが重なってできています'+(SONG.temp?'<span class="tmp">パートは仮の音源</span>':'')+'</h1>'+
+  '<p class="lead">この曲は、ドラム・ベース・コード・メロディの4つのパートでできています。再生しながら、それぞれのパートがどこで鳴っているか見てみましょう。「ソロ」でそのパートだけ、「ミュート」でそのパートを消して聴けます。</p>'+
   playerHTML('pl3','stems')+'<div class="lanes" style="margin-top:16px">'+SONG.stems.map(function(s){
    return '<div class="lane" data-k="'+s.k+'"><span class="ic" style="background:'+s.color+'">'+ICON[s.k]+'</span>'+
    '<span class="nm"><b>'+s.nm+(state.picks[s.k]?'<span class="picked">✓ 聞こえていた</span>':'')+'</b><small>'+s.role+'</small></span>'+
@@ -373,8 +345,8 @@ function applyMix(){
 
 /* ============ 画面の切り替え ============ */
 var cur=0;
-try{var sv=JSON.parse(localStorage.getItem('kiso-1-1')||'{}');if(typeof sv.step==='number')cur=Math.min(sv.step,STEPS.length-1);if(sv.picks)state.picks=sv.picks;if(sv.checked)state.checked=sv.checked;}catch(e){}
-function save(extra){try{var o=JSON.parse(localStorage.getItem('kiso-1-1')||'{}');o.step=cur;o.picks=state.picks;o.checked=state.checked;for(var k in extra)o[k]=extra[k];localStorage.setItem('kiso-1-1',JSON.stringify(o))}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem('kiso-1-1b')||'{}');if(typeof sv.step==='number')cur=Math.min(sv.step,STEPS.length-1);if(sv.picks)state.picks=sv.picks;if(sv.checked)state.checked=sv.checked;}catch(e){}
+function save(extra){try{var o=JSON.parse(localStorage.getItem('kiso-1-1b')||'{}');o.step=cur;o.picks=state.picks;o.checked=state.checked;for(var k in extra)o[k]=extra[k];localStorage.setItem('kiso-1-1b',JSON.stringify(o))}catch(e){}}
 function render(){
   var s=STEPS[cur],st=document.getElementById('stage');
   st.innerHTML='<section class="step" aria-labelledby="h-'+s.id+'">'+s.render()+'</section>';
