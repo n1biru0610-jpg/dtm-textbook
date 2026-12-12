@@ -14,13 +14,14 @@ ok(await pg.evaluate(()=>document.getElementById('goBtn').classList.contains('on
 await pg.click('#goBtn');await pg.waitForTimeout(1600);ok(await on('sStage'),vp.n+' ステージ画面');
 await pg.click('#listenBtn');await pg.waitForTimeout(3500);
 ok(await on('sLive'),vp.n+' ライブ開始');
-ok(await pg.evaluate(()=>!/scale\(1\.9\)/.test(document.getElementById('stage').style.transform)),vp.n+' 最初は引きの画面（紹介はまだ）');
+ok(await pg.evaluate(()=>/scale\(1\.45\)/.test(document.getElementById('stage').style.transform)&&!document.getElementById('intro').classList.contains('on')),vp.n+' 歌い出しはボーカルにちょいアップ（説明なし）');
 ok(await pg.evaluate(()=>document.getElementById('app').classList.contains('live')&&getComputedStyle(document.getElementById('crowd')).opacity>0.5),vp.n+' 手前に観客');
 const t1=await pg.evaluate(()=>document.getElementById('bd_vo').getAttribute('transform'));await pg.waitForTimeout(300);
 const t2=await pg.evaluate(()=>document.getElementById('bd_vo').getAttribute('transform'));ok(t1&&t1!==t2,vp.n+' ボーカルが動いている');
 await shot('wide');
 await pg.waitForTimeout(12000);
 ok(await pg.evaluate(()=>!document.querySelector('#hud .chip.rev')),vp.n+' サビ前は要素の名前はまだ「？」');
+ok(await pg.evaluate(()=>/scale\(0\.92\)/.test(document.getElementById('stage').style.transform)),vp.n+' イントロでバンと引く');
 ok(await pg.evaluate(()=>document.querySelectorAll('#hud .chip.lit').length>=1),vp.n+' 鳴っている「？」が光る');
 const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))&&+/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<110).length);
 ok(up>=1,vp.n+' イントロで観客の手が上がる（'+up+'人）');
