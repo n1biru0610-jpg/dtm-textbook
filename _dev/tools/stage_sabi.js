@@ -12,11 +12,11 @@ ok(await pg.evaluate(()=>document.getElementById('app').classList.contains('sabi
 ok(/サビ/.test(await pg.evaluate(()=>document.getElementById('msg').textContent)),'サビの字幕');
 ok(await pg.evaluate(()=>+document.getElementById('dark').style.opacity===0),'サビでパッと明るくなる');
 await pg.waitForTimeout(1200);if(process.argv[2])await pg.screenshot({path:process.argv[2]});
-const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>+/translate\(42 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<80).length);ok(up>=4,'サビで観客の手が上がる（'+up+'人）');
+const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>+/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<110).length);ok(up>=4,'サビで観客の手が上がる（'+up+'人）');
 await pg.waitForTimeout(2500);ok(await pg.evaluate(()=>!/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)),'サビ1回し目はみんなを引きで見る');
-await pg.waitForTimeout(6500);ok(await pg.evaluate(()=>/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)&&document.getElementById('inWho').textContent==='ギター'),'サビ2回し目でギターの顔にアップ');
+await pg.waitForTimeout(6500);ok(await pg.evaluate(()=>/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)&&document.getElementById('inWho').textContent==='ドラム'),'サビ2回し目でドラムの顔にアップ');
 if(process.argv[3])await pg.screenshot({path:process.argv[3]});
-const tr=[];for(let k=0;k<20;k++){tr.push(await pg.evaluate(()=>document.getElementById('stage').style.transform));await pg.waitForTimeout(250)}
-ok(tr.every(t=>/scale\(2\.4\)/.test(t)),'ギター→ドラムは引かずにそのままスライド');
-ok(await pg.evaluate(()=>document.getElementById('inWho').textContent==='ドラム'),'後半はドラム');
+ok(await pg.evaluate(()=>+document.getElementById('fr_dr').getAttribute('slope')>0.8&&+document.getElementById('fr_vo').getAttribute('slope')<0.3),'ドラム紹介中はドラムの人だけ明かり');
+ok(await pg.evaluate(()=>document.getElementById('intro').classList.contains('on')),'アップ中は説明がずっと出ている');
+await pg.waitForTimeout(5000);ok(await pg.evaluate(()=>document.getElementById('inWho').textContent==='ドラム'&&/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)),'サビの終わりまでドラム');
 ok(errs.length===0,'エラー0件 '+errs.join(' | '));console.log(ng?'結果：NGあり':'結果：すべてOK');await b.close()})()
