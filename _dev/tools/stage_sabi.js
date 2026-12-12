@@ -4,10 +4,15 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const pg=await b.newPage({viewport:{width:1440,height:900}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.route(/fonts\.g/,r=>r.abort());
 await pg.goto('http://localhost:8765/preview/stage/?t=62');await pg.click('#startBtn');await pg.waitForTimeout(400);await pg.click('#skip');await pg.click('#goBtn');await pg.waitForTimeout(1500);await pg.click('#listenBtn');
 await pg.waitForTimeout(4500);ok(!(await pg.evaluate(()=>document.getElementById('app').classList.contains('sabi'))),'サビ前は後ろライトなし');
+const dk=await pg.evaluate(()=>+document.getElementById('dark').style.opacity);ok(dk>0.2,'ビルドアップ後半でゆっくり暗くなる（暗さ '+dk+'）');
 const xs=[];for(let i=0;i<20;i++){xs.push(await pg.evaluate(()=>+document.getElementById('fr_vo').getAttribute('slope')));await pg.waitForTimeout(100)}
 ok(Math.max(...xs)-Math.min(...xs)<0.15,'ボーカルのライトがちらつかない（2秒間の幅 '+(Math.max(...xs)-Math.min(...xs)).toFixed(2)+'）');
 await pg.waitForTimeout(2500);
 ok(await pg.evaluate(()=>document.getElementById('app').classList.contains('sabi')),'サビで後ろのライトがつく');
 ok(/サビ/.test(await pg.evaluate(()=>document.getElementById('msg').textContent)),'サビの字幕');
+ok(await pg.evaluate(()=>+document.getElementById('dark').style.opacity===0),'サビでパッと明るくなる');
 await pg.waitForTimeout(1200);if(process.argv[2])await pg.screenshot({path:process.argv[2]});
+const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>+/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<40).length);ok(up>=4,'サビで観客の手が上がる（'+up+'人）');
+await pg.waitForTimeout(3000);ok(await pg.evaluate(()=>document.getElementById('intro').classList.contains('on')&&/scale\(1\.9\)/.test(document.getElementById('stage').style.transform)),'サビに入って少ししたら紹介が始まる「'+await pg.evaluate(()=>document.getElementById('inPart').textContent)+'」');
+if(process.argv[3])await pg.screenshot({path:process.argv[3]});
 ok(errs.length===0,'エラー0件 '+errs.join(' | '));console.log(ng?'結果：NGあり':'結果：すべてOK');await b.close()})()

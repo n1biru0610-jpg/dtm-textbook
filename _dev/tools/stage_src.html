@@ -81,6 +81,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .chip.lit{background:var(--c);color:#121019}
 .chip .dot{width:10px;height:10px;border-radius:50%;background:currentColor}
 #endChips{display:flex;gap:10px;margin:6px 0}
+#crowd{position:absolute;inset:0;pointer-events:none;opacity:0;transition:transform 1.3s cubic-bezier(.2,.8,.2,1),opacity 1s}
+#app.live #crowd{opacity:1}
+#app.zoom #crowd{transform:translateY(330px)}
+.chip.lit:not(.rev){background:#3B3247;color:#F4EFE6;border-style:solid;border-color:#8F86A0}
+#outro{position:absolute;left:0;right:0;top:250px;text-align:center;font-size:40px;letter-spacing:.06em;text-shadow:0 2px 18px #000,0 0 4px #000;opacity:0;transform:translateY(10px);transition:opacity 1s,transform 1s;pointer-events:none}
+#outro.on{opacity:1;transform:none}
+#dark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #ver{position:absolute;right:14px;bottom:10px;font-size:12px;color:#6E6580}
 #sTitle #ver{position:absolute}
 </style>
@@ -102,6 +109,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 {{PERF}}
 </svg>
 </div>
+
+<svg id="crowd" width="1280" height="800" viewBox="0 0 1280 800" aria-hidden="true"></svg>
+<div id="dark"></div>
 
 <section id="sTitle" class="scr on" aria-label="タイトル">
 <p>やってみたいを、やってみたに。</p>
@@ -135,6 +145,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section id="sLive" class="scr" aria-label="ライブ">
 <div id="msg" class="dela" aria-live="polite"></div>
 <div id="intro" aria-live="polite"><div class="big1 dela">この人が <b id="inPart"></b></div><div class="who" id="inWho"></div><div class="d" id="inD"></div></div>
+<div id="outro" class="dela" aria-live="polite"></div>
 <div id="hud" aria-label="この曲の要素"><span class="lb">この曲の要素</span><span class="chip" id="h_vo" style="--c:#F2A541">？</span><span class="chip" id="h_gt" style="--c:#4FA3E0">？</span><span class="chip" id="h_ba" style="--c:#7BD389">？</span><span class="chip" id="h_dr" style="--c:#E8667A">？</span></div>
 <div id="bar">
 <button type="button" class="sq" id="stopBtn" aria-label="とめる"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" fill="#121019"/></svg></button>
@@ -154,7 +165,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 </div></div>
 <script>
-var VER='0.3.0',BUILD='2026.12.13 01:10';
+var VER='0.4.0',BUILD='2026.12.13 02:00';
 document.getElementById('ver').textContent='v'+VER+' ・ '+BUILD;
 var $=function(i){return document.getElementById(i)};
 var app=$('app');
@@ -204,23 +215,27 @@ $('goBtn').onclick=function(){app.classList.add('stg');cam('ready');show('sStage
 /* ステージ → ライブ */
 var seen={},n=0,lv={};
 var CAMF={vo:[640,470],gt:[370,450],ba:[930,450],dr:[640,280]};
-function cam(v){var z,tx,ty;if(v==='ready'){z=.6;tx=556;ty=310}else if(v==='big'){z=1.02;tx=-12.8;ty=22}else{z=1.9;tx=640-CAMF[v][0]*z;ty=330-CAMF[v][1]*z}$('stage').style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'}
+function cam(v){var z,tx,ty;if(v==='ready'){z=.6;tx=556;ty=310}else if(v==='big'){z=.92;tx=51.2;ty=-6}else{z=1.9;tx=640-CAMF[v][0]*z;ty=330-CAMF[v][1]*z}$('stage').style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'}
 var INFO={vo:['メロディ','#F2A541','ボーカル','歌でみんなをひっぱる主役。口ずさめるのはこの音。'],gt:['コード','#4FA3E0','ギター','いくつかの音を重ねて、明るい・切ないなどの雰囲気をつくる。'],ba:['ベース','#7BD389','ベース','いちばん低い音。曲の土台をささえて、コードとリズムをつなぐ。'],dr:['リズム','#E8667A','ドラム','ドン・タン・チッで、テンポと曲のノリをきめる。']};
 var q=[],busy=false,qT=[];
 function intro(){if(busy||!q.length)return;busy=true;var k=q.shift(),f=INFO[k];
-  cam(k);$('inPart').textContent=f[0];$('inPart').style.color=f[1];$('inWho').textContent=f[2]+'（'+n2(k)+'人目）';$('inD').textContent=f[3];$('intro').classList.add('on');
+  cam(k);app.classList.add('zoom');$('inPart').textContent=f[0];$('inPart').style.color=f[1];$('inWho').textContent=f[2]+'（'+n2(k)+'人目）';$('inD').textContent=f[3];$('intro').classList.add('on');
   var c=$('h_'+k);c.classList.add('rev');c.innerHTML='<span class="dot"></span>'+f[0];
-  qT.push(setTimeout(function(){$('intro').classList.remove('on');cam('big');
-    qT.push(setTimeout(function(){busy=false;if(Object.keys(seen).length===4&&!q.length&&!inSabi)$('msg').textContent='音楽は、4つの要素でできている';intro()},900))},3600))}
+  qT.push(setTimeout(function(){$('intro').classList.remove('on');cam('big');app.classList.remove('zoom');
+    qT.push(setTimeout(function(){busy=false;if(Object.keys(seen).length===4&&!q.length)$('msg').textContent='音楽は、4つの要素でできている';intro()},900))},3600))}
 var order=[];function n2(k){return order.indexOf(k)+1}
-function resetLive(){qT.forEach(clearTimeout);qT=[];q=[];busy=false;order=[];$('intro').classList.remove('on');KEYS.forEach(function(k){var c=$('h_'+k);c.className='chip';c.textContent='？'})}
+var DARK=[61.4,67.0],introOn=false,INTRO_AT=71,outN=-1;
+var OUT=[[92,'このアプリでは、この4つを自分でつくっていく。'],[96.5,'リズムをつくる。'],[100,'メロディをつくる。'],[103.5,'コードとベースをつくる。'],[107,'そして、1曲にしあげる。'],[111.5,'きみの「やってみたい」を、「やってみた」に。']];
+function outroTick(el){var i=-1;OUT.forEach(function(o,j){if(el>=o[0])i=j});if(i===outN)return;outN=i;var o=$('outro');o.classList.remove('on');
+  if(i<0){o.textContent='';return}if(i===0)$('msg').textContent='';setTimeout(function(){if(outN===i){o.textContent=OUT[i][1];o.classList.add('on')}},i===0?0:500)}
+function resetLive(){qT.forEach(clearTimeout);qT=[];q=[];busy=false;order=[];introOn=false;outN=-1;$('outro').classList.remove('on');$('outro').textContent='';$('dark').style.opacity='0';app.classList.remove('zoom','live');poseReset();$('intro').classList.remove('on');KEYS.forEach(function(k){var c=$('h_'+k);c.className='chip';c.textContent='？'})}
 $('listenBtn').onclick=function(){
   var b=this;if(b.disabled)return;b.disabled=true;b.querySelector('span').textContent='準備中…';
   try{ac.resume()}catch(e){}
   load().then(function(ok){
     b.disabled=false;b.querySelector('span').textContent='聴く';
     if(!ok){$('err').hidden=false;return}
-    resetLive();cam('big');show('sLive');$('msg').textContent='開演';
+    resetLive();cam('big');app.classList.add('live');show('sLive');$('msg').textContent='開演';
     seen={};n=0;hot={};I={};inSabi=false;
     setTimeout(function(){var st=0;try{st=+(new URLSearchParams(location.search).get('t'))||0}catch(e){}play(st,null,liveEnd);liveLoop()},1300);
   });
@@ -237,16 +252,61 @@ function liveLoop(){
     var tg=(hot[k]!=null&&el-hot[k]<HOLD)?1:0,c=I[k]||0;
     I[k]=c+(tg-c)*(tg>c?0.12:0.035);
     if(tg)on++;
-    if(tg&&!seen[k]){seen[k]=1;n++;order.push(k);q.push(k);$('msg').textContent='';intro()}
-    var hc=$('h_'+k);if(hc.classList.contains('rev'))hc.classList.toggle('lit',tg>0);
+    if(tg&&!seen[k]){seen[k]=1;n++;order.push(k);if(introOn){q.push(k);intro()}}
+    $('h_'+k).classList.toggle('lit',tg>0);
   });
+  if(!introOn&&el>=INTRO_AT){introOn=true;q=order.slice();intro()}
+  if(el>3&&$('msg').textContent==='開演')$('msg').textContent='';
   var sb=SABI.some(function(r){return el>=r[0]&&el<r[1]});
   if(sb&&!inSabi){var fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');$('msg').textContent='サビ！ 全員で盛り上がる'}
   inSabi=sb;app.classList.toggle('sabi',sb);app.classList.toggle('band',on>=3);
-  light();
+  light();pose(el);crowdTick(el,sb,on);outroTick(el);
+  $('dark').style.opacity=(el>=DARK[0]&&el<DARK[1])?(Math.pow((el-DARK[0])/(DARK[1]-DARK[0]),1.4)*0.9).toFixed(3):'0';
   $('prog').style.width=Math.min(100,el/dur*100)+'%';$('time').textContent=fmt(el)+' / '+fmt(dur);
   raf=requestAnimationFrame(liveLoop);
 }
+/* 演者の動き（人形みたいに関節で） */
+var BEAT=60/86,vr=0;
+function rt(id,a){var g=$(id);if(g)g.setAttribute('transform','rotate('+a.toFixed(2)+' '+g.dataset.px+' '+g.dataset.py+')')}
+function pose(el){
+  var b=Math.max(0,el)/BEAT,PI=Math.PI,A=function(k,m){return m+(1-m)*(I[k]||0)};
+  var a=A('vo',.25);vr+=((inSabi?1:0)-vr)*0.04;
+  $('bd_vo').setAttribute('transform','rotate('+(Math.sin(b*PI/2)*2.2*a).toFixed(2)+' 0 0)');
+  rt('hd_vo',Math.sin(b*PI/2+.8)*5*a);rt('aL_vo',vr*150+Math.sin(b*PI)*6*a);rt('aR_vo',Math.sin(b*PI/2)*2*a);
+  a=A('gt',.12);$('bd_gt').setAttribute('transform','translate(0 '+(-Math.abs(Math.sin(b*PI))*3*a).toFixed(2)+')');
+  rt('hd_gt',Math.abs(Math.sin(b*PI))*6*a-2*a);rt('aL_gt',Math.sin(b*PI*2)*12*a);rt('aR_gt',Math.sin(b*PI/2)*3*a);
+  a=A('ba',.12);$('bd_ba').setAttribute('transform','translate(0 '+(-Math.abs(Math.sin(b*PI/2))*3*a).toFixed(2)+')');
+  rt('hd_ba',Math.sin(b*PI/2)*5*a);rt('aL_ba',Math.sin(b*PI*2)*6*a);rt('aR_ba',Math.sin(b*PI/2)*2*a);
+  a=A('dr',.08);$('bd_dr').setAttribute('transform','translate(0 '+(-Math.abs(Math.sin(b*PI))*2*a).toFixed(2)+')');
+  rt('hd_dr',Math.abs(Math.sin(b*PI))*7*a-3*a);rt('aL_dr',-16*a*(.5+.5*Math.cos(PI*b)));rt('aR_dr',-10*a*(.5+.5*Math.cos(4*PI*b)));
+}
+function poseReset(){vr=0;['vo','gt','ba','dr'].forEach(function(k){var e=$('bd_'+k);if(e)e.removeAttribute('transform');['hd_','aL_','aR_'].forEach(function(p){var g=$(p+k);if(g)g.removeAttribute('transform')})})}
+/* 観客 */
+var CR=[];
+(function(){
+  var h='',rows=[[712,.82,9,40],[784,1.12,7,0]],id=0;
+  rows.forEach(function(r){for(var i=0;i<r[2];i++,id++){
+    var x=(i+.5)*(1280/r[2])+((i*37)%23-11)+r[3],s=r[1]*(.92+((i*13)%7)/30),hv=id%4,ph=(id*1.7)%6.28;
+    var arm=function(c,ph2){return '<g class="'+c+'"><polygon points="-6,0 6,0 5,-92 -5,-92" fill="#0B0A10" stroke="#2E2740" stroke-width="1.5"/><ellipse cx="0" cy="-99" rx="9" ry="11" fill="#0B0A10" stroke="#2E2740" stroke-width="1.5"/>'+(ph2?'<rect x="-6" y="-122" width="12" height="18" rx="2" fill="#CFE8FF" opacity=".9"/>':'')+'</g>'};
+    var hair=['<ellipse cx="0" cy="-58" rx="22" ry="14"/>','<circle cx="0" cy="-72" r="11"/>','<path d="M-23 -44 Q-24 -72 0 -70 Q26 -70 24 -40 L24 -10 L16 -30 L-16 -30 L-24 -10 Z"/>','<path d="M-24 -50 L24 -50 L30 -46 L-24 -46 Z M-20 -50 Q0 -76 20 -50 Z"/>'][hv];
+    h+='<g transform="translate('+x.toFixed(0)+' '+r[0]+') scale('+s.toFixed(2)+')">'+arm('aA',false)+arm('aB',id%5===2)+
+      '<g fill="#0B0A10" stroke="#2E2740" stroke-width="1.5"><path d="M-54 60 Q-54 -6 0 -10 Q54 -6 54 60 Z"/><ellipse cx="0" cy="-40" rx="21" ry="25"/>'+hair+'</g></g>';
+    CR.push({ph:ph,rA:0,rB:0,tA:0,tB:0,nx:0});
+  }});
+  $('crowd').innerHTML=h;
+  var gs=$('crowd').children;CR.forEach(function(c,i){c.a=gs[i].querySelector('.aA');c.b=gs[i].querySelector('.aB')});
+})();
+function crowdTick(el,sb,on){
+  var b=Math.max(0,el)/BEAT,P=sb?.7:(on>=3?.28:.1);
+  CR.forEach(function(c){
+    if(el>=c.nx){c.nx=el+1.5+Math.random()*3;c.tB=Math.random()<P?1:0;c.tA=Math.random()<P*.5?1:0}
+    c.rA+=(c.tA-c.rA)*.06;c.rB+=(c.tB-c.rB)*.06;
+    var sw=Math.sin(b*Math.PI+c.ph)*12;
+    c.a.setAttribute('transform','translate(-26 '+(-14+(1-c.rA)*130).toFixed(1)+') rotate('+(-14+sw*c.rA).toFixed(1)+')');
+    c.b.setAttribute('transform','translate(26 '+(-14+(1-c.rB)*130).toFixed(1)+') rotate('+(14+sw*c.rB).toFixed(1)+')');
+  });
+}
+crowdTick(-1,false,0);
 function liveEnd(){I={};light();resetLive();cam('big');app.classList.remove('sabi','band');show('sEnd');try{localStorage.setItem('stage-1-1','1')}catch(e){}}
 $('stopBtn').onclick=function(){stopAll();liveEnd()};
 $('againBtn').onclick=function(){cam('ready');show('sStage')};
