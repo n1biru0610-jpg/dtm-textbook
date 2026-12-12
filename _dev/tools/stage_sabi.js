@@ -12,7 +12,7 @@ ok(await pg.evaluate(()=>document.getElementById('app').classList.contains('sabi
 ok(/サビ/.test(await pg.evaluate(()=>document.getElementById('msg').textContent)),'サビの字幕');
 ok(await pg.evaluate(()=>+document.getElementById('dark').style.opacity===0),'サビでパッと明るくなる');
 await pg.waitForTimeout(1200);if(process.argv[2])await pg.screenshot({path:process.argv[2]});
-const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>+/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<110).length);ok(up>=4,'サビで観客の手が上がる（'+up+'人）');
+const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>+/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<110).length);ok(up>=2,'サビで観客の手が上がる（'+up+'人）');
 await pg.waitForTimeout(2500);ok(await pg.evaluate(()=>!/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)),'サビ1回し目はみんなを引きで見る');
 await pg.waitForTimeout(6500);ok(await pg.evaluate(()=>/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)&&document.getElementById('inWho').textContent==='ドラム'),'サビ2回し目でドラムの顔にアップ');
 if(process.argv[3])await pg.screenshot({path:process.argv[3]});

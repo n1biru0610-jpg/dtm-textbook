@@ -23,7 +23,7 @@ await pg.waitForTimeout(12000);
 ok(await pg.evaluate(()=>!document.querySelector('#hud .chip.rev')),vp.n+' サビ前は要素の名前はまだ「？」');
 ok(await pg.evaluate(()=>document.querySelectorAll('#hud .chip.lit').length>=1),vp.n+' 鳴っている「？」が光る');
 const up=await pg.evaluate(()=>[...document.querySelectorAll('#crowd .aB')].filter(g=>/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))&&+/translate\(26 (-?[0-9.]+)/.exec(g.getAttribute('transform'))[1]<110).length);
-ok(up>=4,vp.n+' イントロで観客の手が上がる（'+up+'人）');
+ok(up>=1,vp.n+' イントロで観客の手が上がる（'+up+'人）');
 ok(await pg.evaluate(()=>document.getElementById('app').classList.contains('intro')),vp.n+' イントロで後ろの光がつく');
 await shot('introlight');
 await pg.waitForTimeout(9500);ok(await pg.evaluate(()=>/scale\(2\.4\)/.test(document.getElementById('stage').style.transform)&&document.getElementById('inPart').textContent==='メロディ'),vp.n+' Aメロでボーカルの顔にアップ');

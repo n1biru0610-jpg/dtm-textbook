@@ -86,8 +86,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #app.live #crowd{opacity:1}
 #app.zoom #crowd{transform:translateY(330px)}
 .chip.lit:not(.rev){background:#3B3247;color:#F4EFE6;border-style:solid;border-color:#8F86A0}
-#outro{position:absolute;left:0;right:0;top:250px;text-align:center;font-size:40px;letter-spacing:.06em;text-shadow:0 2px 18px #000,0 0 4px #000;opacity:0;transform:translateY(10px);transition:opacity 1s,transform 1s;pointer-events:none}
+#outro{position:absolute;left:0;right:0;top:250px;padding:18px 0;background:rgba(10,9,14,.66);text-align:center;font-size:40px;letter-spacing:.06em;text-shadow:0 2px 18px #000,0 0 4px #000;opacity:0;transform:translateY(10px);transition:opacity 1s,transform 1s;pointer-events:none}
 #outro.on{opacity:1;transform:none}
+#outro:empty{display:none}
 #dark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #ver{position:absolute;right:14px;bottom:10px;font-size:12px;color:#6E6580}
 #sTitle #ver{position:absolute}
@@ -166,7 +167,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 </div></div>
 <script>
-var VER='0.7.0',BUILD='2026.12.13 03:30';
+var VER='0.8.0',BUILD='2026.12.13 04:00';
 document.getElementById('ver').textContent='v'+VER+' ・ '+BUILD;
 var $=function(i){return document.getElementById(i)};
 var app=$('app');
@@ -219,13 +220,13 @@ var FACE={vo:[640,348],gt:[360,326],ba:[920,326],dr:[640,204]};
 function cam(v){var z,tx,ty;if(v==='ready'){z=.6;tx=556;ty=310}else if(v==='big'){z=.92;tx=51.2;ty=-6}else{z=2.4;tx=640-FACE[v][0]*z;ty=300-(FACE[v][1]+30)*z}$('stage').style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'}
 var INFO={vo:['メロディ','#F2A541','ボーカル','歌でみんなをひっぱる主役。口ずさめるのはこの音。'],gt:['コード','#4FA3E0','ギター','いくつかの音を重ねて、明るい・切ないなどの雰囲気をつくる。'],ba:['ベース','#7BD389','ベース','いちばん低い音。曲の土台をささえて、コードとリズムをつなぐ。'],dr:['リズム','#E8667A','ドラム','ドン・タン・チッで、テンポと曲のノリをきめる。']};
 var q=[],busy=false,qT=[],order=[];
-var SHOTS=[[23.0,'vo'],[44.65,'big'],[47.4,'ba'],[61.4,'big'],[78.1,'dr'],[89.3,'big'],[92.1,'gt'],[100.5,'big']],shotN=-1,cardT=0,FOC=null;
+var SHOTS=[[23.0,'vo'],[44.65,'big'],[47.4,'ba'],[53.0,'big'],[55.8,'gt'],[61.4,'big'],[78.1,'dr'],[89.3,'big']],shotN=-1,cardT=0,FOC=null;
 function shotTick(el){var i=-1;SHOTS.forEach(function(x,j){if(el>=x[0])i=j});if(i===shotN)return;shotN=i;var v=i<0?'big':SHOTS[i][1];cam(v);
   if(v==='big'){FOC=null;app.classList.remove('zoom');$('intro').classList.remove('on');return}
   app.classList.add('zoom');var f=INFO[v];$('inPart').textContent=f[0];$('inPart').style.color=f[1];$('inWho').textContent=f[2];$('inD').textContent=f[3];$('intro').classList.add('on');
   var c=$('h_'+v);c.classList.add('rev');c.innerHTML='<span class="dot"></span>'+f[0];FOC=v}
 var R={},INTRO=[12.4,22.3],inIntro=false,DARK=[61.4,67.0],introOn=false,INTRO_AT=71,outN=-1;
-var OUT=[[100.8,'音楽は、この4つの要素でできている。'],[104,'このアプリでは、この4つを自分でつくっていく。'],[107.5,'リズム、メロディ、コード、ベース。'],[110.5,'そして、1曲にしあげる。'],[113.5,'きみの「やってみたい」を、「やってみた」に。']];
+var OUT=[[90.8,'音楽は、この4つの要素でできている。'],[95,'このアプリでは、この4つを自分でつくっていく。'],[99.5,'リズム、メロディ、コード、ベース。'],[104,'そして、1曲にしあげる。'],[109,'きみの「やってみたい」を、「やってみた」に。']];
 function outroTick(el){var i=-1;OUT.forEach(function(o,j){if(el>=o[0])i=j});if(i===outN)return;outN=i;var o=$('outro');o.classList.remove('on');
   if(i<0){o.textContent='';return}if(i===0)$('msg').textContent='';setTimeout(function(){if(outN===i){o.textContent=OUT[i][1];o.classList.add('on')}},i===0?0:500)}
 function resetLive(){shotN=-1;FOC=null;clearTimeout(cardT);qT.forEach(clearTimeout);qT=[];q=[];busy=false;order=[];introOn=false;outN=-1;$('outro').classList.remove('on');$('outro').textContent='';$('dark').style.opacity='0';app.classList.remove('zoom','live','intro');poseReset();$('intro').classList.remove('on');KEYS.forEach(function(k){var c=$('h_'+k);c.className='chip';c.textContent='？'})}
@@ -289,10 +290,10 @@ function poseReset(){vr=0;R={};evReset();['vo','gt','ba','dr'].forEach(function(
 /* 観客 */
 var CR=[];
 (function(){
-  var h='',rows=[[690,1.0,11,0],[760,1.35,9,64],[835,1.75,7,0]],id=0;
+  var h='',rows=[[772,1.6,6,0],[868,2.3,4,0]],id=0;
   rows.forEach(function(r){for(var i=0;i<r[2];i++,id++){
     var x=(i+.5)*(1280/r[2])+((i*37)%23-11)+r[3],s=r[1]*(.92+((i*13)%7)/30),hv=id%4,ph=(id*1.7)%6.28;
-    var arm=function(c,ph2,L){return '<g class="'+c+'"><g fill="#0B0A10" stroke="#2E2740" stroke-width="2"><polygon points="-21,0 21,0 17,-190 -17,-190"/><ellipse cx="'+(L?24:-24)+'" cy="-196" rx="9" ry="17" transform="rotate('+(L?25:-25)+' '+(L?24:-24)+' -196)"/><ellipse cx="0" cy="-210" rx="27" ry="31"/></g>'+(ph2?'<rect x="-15" y="-260" width="30" height="44" rx="5" fill="#CFE8FF" opacity=".92"/>':'')+'</g>'};
+    var arm=function(c,ph2,L){return '<g class="'+c+'"><g fill="#0B0A10" stroke="#2E2740" stroke-width="2"><polygon points="-18,0 18,0 15,-168 -15,-168"/><rect x="-23" y="-212" width="46" height="48" rx="15"/><rect x="'+(L?8:-24)+'" y="-196" width="16" height="22" rx="7"/></g><path d="M-14 -198 L14 -198" stroke="#2E2740" stroke-width="2"/>'+(ph2?'<rect x="-15" y="-262" width="30" height="46" rx="5" fill="#CFE8FF" opacity=".9"/>':'')+'</g>'};
     var hair=['<ellipse cx="0" cy="-58" rx="22" ry="14"/>','<circle cx="0" cy="-72" r="11"/>','<path d="M-23 -44 Q-24 -72 0 -70 Q26 -70 24 -40 L24 -10 L16 -30 L-16 -30 L-24 -10 Z"/>','<path d="M-24 -50 L24 -50 L30 -46 L-24 -46 Z M-20 -50 Q0 -76 20 -50 Z"/>'][hv];
     h+='<g transform="translate('+x.toFixed(0)+' '+r[0]+') scale('+s.toFixed(2)+')">'+arm('aA',false,true)+arm('aB',id%5===2,false)+
       '<g fill="#0B0A10" stroke="#2E2740" stroke-width="2"><path d="M-76 120 Q-76 -4 0 -12 Q76 -4 76 120 Z"/><ellipse cx="0" cy="-48" rx="29" ry="34"/><g transform="translate(0 -6) scale(1.35)">'+hair+'</g></g></g>';
@@ -302,7 +303,7 @@ var CR=[];
   var gs=$('crowd').children;CR.forEach(function(c,i){c.a=gs[i].querySelector('.aA');c.b=gs[i].querySelector('.aB')});
 })();
 function crowdTick(el,sb,on){
-  var b=Math.max(0,el)/BEAT,P=sb?.7:(inIntro?.45:(on>=3?.25:.08));
+  var b=Math.max(0,el)/BEAT,P=sb?.5:(inIntro?.35:(on>=3?.18:.05));
   CR.forEach(function(c){
     if(el>=c.nx){c.nx=el+3+Math.random()*4;c.tB=Math.random()<P?1:0;c.tA=Math.random()<P*.5?1:0}
     c.rA+=(c.tA-c.rA)*.03;c.rB+=(c.tB-c.rB)*.03;
