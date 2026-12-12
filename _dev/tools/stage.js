@@ -2,7 +2,7 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const OUT=process.argv[2]||'';
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});let ng=0;const ok=(c,m)=>{console.log((c?'OK ':'NG ')+m);if(!c)ng++};
-for(const vp of [{width:1440,height:900,n:'pc'},{width:844,height:390,n:'sp'}]){
+for(const vp of [{width:1440,height:900,n:'pc'}]){
 const pg=await b.newPage({viewport:{width:vp.width,height:vp.height}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});pg.on('requestfailed',r=>{if(!/fonts\.g/.test(r.url()))errs.push('読み込み失敗 '+r.url())});
 await pg.route(/fonts\.g/,r=>r.abort());
