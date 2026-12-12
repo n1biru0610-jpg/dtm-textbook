@@ -4,7 +4,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const pg=await b.newPage({viewport:{width:1366,height:768}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.route(/supabase\.co|fonts\.g/,r=>r.abort());await pg.addInitScript(()=>{try{localStorage.setItem('dtm-upd','2026-11-tac')}catch(e){}});
 const vis=async id=>pg.evaluate(i=>{const e=document.getElementById(i);return !!(e&&e.offsetParent)},id);
-await pg.goto('http://localhost:8765/preview/index.html?kiso#daw');await pg.waitForTimeout(1500);
+await pg.goto('http://localhost:8765/preview/index.html#daw');await pg.waitForTimeout(1500);
 try{await pg.evaluate(()=>document.querySelector('#fgs')&&document.querySelector('#fgs').click())}catch(e){}await pg.waitForTimeout(800);
 ok(await pg.evaluate(()=>document.documentElement.classList.contains('kiso')),'kisoクラスがつく');
 ok(await vis('mtB'),'基礎編タブは見える');
@@ -16,7 +16,7 @@ await pg.evaluate(()=>startLesson(0));await pg.waitForTimeout(800);ok(!(await vi
 await pg.goto('http://localhost:8765/preview/index.html');await pg.waitForTimeout(1200);
 ok(await pg.evaluate(()=>document.documentElement.classList.contains('kiso')),'つぎに開いても基礎編だけのまま');
 await pg.goto('http://localhost:8765/preview/index.html?all');await pg.waitForTimeout(1200);
-ok(await pg.evaluate(()=>!document.documentElement.classList.contains('kiso')),'?all で元にもどる');
-ok(await vis('mtD'),'元にもどるとDAW編タブが出る');
+ok(await pg.evaluate(()=>document.documentElement.classList.contains('kiso')),'?all でも基礎編だけのまま');
+ok(!(await vis('mtD')),'DAW編タブは出ないまま');
 ok(errs.length===0,'ページエラー0件 '+errs.join(' | '));
 console.log(ng?'結果：NGあり':'結果：すべてOK');await b.close()})()
