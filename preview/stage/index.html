@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>はじめてのステージ｜DTM基礎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121019;--ink:#F4EFE6;--sub:#C9C1D6;--mut:#A79DB6;--acc:#FFB547;--line:#3B3247;--floor:#2A2333}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:'M PLUS 1p',sans-serif;color:var(--ink)}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#app{position:relative;width:1280px;height:800px;background:var(--bg);overflow:hidden;transform-origin:center;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.scr{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .9s}
+.scr.on{opacity:1;pointer-events:auto}
+.pri{display:inline-flex;align-items:center;gap:14px;height:72px;padding:0 36px 0 28px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-size:23px;font-weight:700}
+.pri:hover{filter:brightness(1.08)}
+.pri:active{transform:translateY(2px)}
+.pri svg{flex-shrink:0}
+.ghost{height:56px;padding:0 24px;border:2px solid var(--acc);border-radius:12px;background:transparent;color:var(--acc);font-size:18px;font-weight:700}
+.tag{border:2px solid var(--acc);color:var(--acc);padding:3px 12px;border-radius:6px;font-size:15px;font-weight:700}
+.dela{font-family:'Dela Gothic One',sans-serif;font-weight:400}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.up{animation:up .9s ease both}
+/* タイトル */
+#sTitle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+#sTitle h1{margin:0;font-size:76px;line-height:1.15}
+#sTitle p{margin:0;color:var(--sub);font-size:18px;letter-spacing:.2em}
+/* 字幕 */
+#sSub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+#sSub .ln{margin:0;font-size:32px;font-weight:700;letter-spacing:.06em;opacity:0;transform:translateY(10px);transition:opacity 1.2s,transform 1.2s}
+#sSub .ln.on{opacity:1;transform:none}
+#goBtn{margin-top:30px;opacity:0;transition:opacity 1s}
+#goBtn.on{opacity:1}
+#skip{position:absolute;right:40px;bottom:32px;height:44px;padding:0 18px;border:1px solid #5B5068;border-radius:8px;background:transparent;color:var(--sub);font-size:15px}
+/* ステージ */
+#stage{position:absolute;inset:0;transform-origin:50% 50%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity 1.2s;opacity:0;transform:translate(300px,150px) scale(.6)}
+#app.stg #stage{opacity:1}
+#app.big #stage{transform:translate(0,30px) scale(1.02)}
+#panel{position:absolute;left:72px;top:120px;width:500px;display:flex;flex-direction:column;gap:22px}
+#panel h2{margin:0;font-size:60px;line-height:1.25}
+#panel p{margin:0;font-size:19px;line-height:1.9;color:#DCD5E6}
+.meta{font-size:15px;color:var(--mut)}
+#msg{position:absolute;left:0;top:64px;width:1280px;text-align:center;font-size:34px}
+#bar{position:absolute;left:80px;right:80px;bottom:36px;display:flex;align-items:center;gap:16px}
+#bar .trk{flex-grow:1;height:8px;border-radius:4px;background:var(--line)}
+#bar .trk i{display:block;height:8px;border-radius:4px;background:var(--acc);width:0}
+#time{font-size:16px;color:var(--sub);min-width:100px;text-align:right}
+.sq{width:52px;height:52px;border:0;border-radius:12px;background:var(--acc)}
+#endBox{position:absolute;left:0;top:70px;width:1280px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+#endBox h2{margin:0;font-size:38px}
+#endBox p{margin:0;font-size:19px;color:#DCD5E6}
+/* メンバー */
+#sMem{padding:52px 64px;display:flex;flex-direction:column;gap:26px;background:var(--bg)}
+#sMem h2{margin:0;font-size:42px}
+#sMem .lead{margin:0;font-size:18px;color:#DCD5E6}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;flex-grow:1}
+.card{border-radius:18px;background:#221D2B;overflow:hidden;display:flex;flex-direction:column;border:0;padding:0;text-align:left;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px)}
+.card .pic{height:250px;position:relative}
+.card .pic svg{display:block;width:100%;height:250px;transition:filter .3s}
+.card.off .pic svg{filter:grayscale(.85) brightness(.55)}
+.card .tx{padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px;flex-grow:1}
+.card .k{font-size:14px;font-weight:700}
+.card .r{font-size:22px;font-weight:700}
+.card .d{font-size:15px;color:var(--sub);line-height:1.6}
+.card .b{margin-top:auto;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--bg)}
+.card.solo{box-shadow:0 0 0 3px var(--c)}
+.lv{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;align-items:flex-end;height:28px}
+.lv i{width:6px;border-radius:2px;background:#121019;height:4px;transition:height .08s}
+#memBar{display:flex;gap:14px;align-items:center}
+#memBar .meta{margin-left:auto}
+#ver{position:absolute;right:14px;bottom:10px;font-size:12px;color:#6E6580}
+#sTitle #ver{position:absolute}
+</style>
+</head>
+<body>
+<div id="vp"><div id="app">
+
+<div id="stage" aria-hidden="true">
+<svg width="1280" height="800" viewBox="0 0 1280 800">
+<defs>
+<g id="gt"><circle cx="360" cy="372" r="30"/><rect x="322" y="406" width="76" height="154" rx="30"/><ellipse cx="342" cy="492" rx="42" ry="30"/><rect x="350" y="470" width="130" height="12" rx="4" transform="rotate(-38 350 476)"/></g>
+<g id="vo"><circle cx="640" cy="404" r="32"/><rect x="600" y="440" width="80" height="150" rx="32"/><rect x="636" y="470" width="8" height="130"/><rect x="618" y="452" width="30" height="8" rx="4" transform="rotate(-30 633 456)"/></g>
+<g id="ba"><circle cx="920" cy="372" r="30"/><rect x="882" y="406" width="76" height="154" rx="30"/><ellipse cx="900" cy="500" rx="38" ry="28"/><rect x="900" y="476" width="170" height="11" rx="4" transform="rotate(-36 900 482)"/></g>
+<g id="dr"><circle cx="640" cy="282" r="28"/><rect x="606" y="312" width="68" height="110" rx="28"/><ellipse cx="640" cy="462" rx="60" ry="42"/><circle cx="560" cy="430" r="34"/><circle cx="720" cy="430" r="34"/><rect x="730" y="350" width="90" height="8" rx="4"/></g>
+</defs>
+<rect x="0" y="0" width="1280" height="40" fill="#0A0910"/>
+<polygon id="sp_gt" points="350,40 370,40 500,600 220,600" fill="#FFE7A3" opacity=".03"/>
+<polygon id="sp_vo" points="630,40 650,40 790,620 490,620" fill="#FFE7A3" opacity=".03"/>
+<polygon id="sp_ba" points="910,40 930,40 1060,600 780,600" fill="#FFE7A3" opacity=".03"/>
+<polygon id="sp_dr" points="632,40 648,40 760,480 520,480" fill="#FFE7A3" opacity=".03"/>
+<rect x="0" y="560" width="1280" height="240" fill="#2A2333"/>
+<rect x="0" y="560" width="1280" height="10" fill="#3B3247"/>
+<rect x="470" y="420" width="340" height="40" rx="6" fill="#3B3247"/>
+<use href="#dr" fill="#06050A"/><use id="li_dr" href="#dr" fill="#FFD98A" opacity="0"/>
+<use href="#gt" fill="#06050A"/><use id="li_gt" href="#gt" fill="#FFD98A" opacity="0"/>
+<use href="#ba" fill="#06050A"/><use id="li_ba" href="#ba" fill="#FFD98A" opacity="0"/>
+<use href="#vo" fill="#06050A"/><use id="li_vo" href="#vo" fill="#FFD98A" opacity="0"/>
+</svg>
+</div>
+
+<section id="sTitle" class="scr on" aria-label="タイトル">
+<p>やってみたいを、やってみたに。</p>
+<h1 class="dela">はじめての<br>ステージ</h1>
+<button type="button" class="pri" id="startBtn"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 L21 12 L6 21 Z" fill="#121019"/></svg>スタート</button>
+<span class="meta">音が出ます。スピーカーかイヤホンを用意してね。</span>
+<span id="ver"></span>
+</section>
+
+<section id="sSub" class="scr" aria-label="プロローグ" aria-live="polite">
+<p class="ln">ここは、きみがいつか立つステージ。</p>
+<p class="ln">まだ誰もいないけれど、</p>
+<p class="ln">もうすぐ演奏が始まる。</p>
+<button type="button" class="pri" id="goBtn" tabindex="-1">行く</button>
+<button type="button" id="skip">スキップ</button>
+</section>
+
+<section id="sStage" class="scr" aria-label="1-1 音楽を聴いてみよう">
+<div id="panel">
+<div style="display:flex;gap:12px;align-items:center"><span class="tag">1-1</span><span style="color:var(--sub);font-size:15px;font-weight:700">CHAPTER 1　音楽ってなんだろう</span></div>
+<h2 class="dela">音楽を<br>聴いてみよう</h2>
+<p>ステージには、まだ誰の顔も見えない。<br>客席に座って、最初の1曲を聴いてみよう。</p>
+<div style="display:flex;align-items:center;gap:18px;margin-top:6px">
+<button type="button" class="pri" id="listenBtn"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 4 L22 13 L7 22 Z" fill="#121019"/></svg><span>聴く</span></button>
+<span class="meta">約2分</span>
+</div>
+<p id="err" class="meta" hidden style="color:#FF9B9B">音を読みこめませんでした。ページを開きなおしてください。</p>
+</div>
+</section>
+
+<section id="sLive" class="scr" aria-label="ライブ">
+<div id="msg" class="dela" aria-live="polite"></div>
+<div id="bar">
+<button type="button" class="sq" id="stopBtn" aria-label="とめる"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" fill="#121019"/></svg></button>
+<div class="trk"><i id="prog"></i></div>
+<span id="time">0:00</span>
+</div>
+</section>
+
+<section id="sEnd" class="scr" aria-label="1-1 おわり">
+<div id="endBox">
+<h2 class="dela" id="endT">ステージには、4人いた。</h2>
+<p>それぞれ、ちがう音を出していたみたい。次は、ひとりずつ会いにいこう。</p>
+<div style="display:flex;gap:14px">
+<button type="button" class="ghost" id="againBtn">もう一度聴く</button>
+<button type="button" class="pri" id="memBtn" style="height:56px;font-size:18px;padding:0 28px">メンバーに会いにいく</button>
+</div>
+</div>
+</section>
+
+<section id="sMem" class="scr" aria-label="1-2 メンバー紹介">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px;align-items:center"><span class="tag">1-2</span><span style="color:var(--sub);font-size:15px;font-weight:700">メンバー紹介</span></div>
+<h2 class="dela">さっきの4人に、会いにいこう</h2>
+<p class="lead">ひとりを押すと、その人の音だけが聞こえる。もう一度押すと、全員にもどる。</p>
+</div>
+<div class="cards" id="cards"></div>
+<div id="memBar">
+<button type="button" class="ghost" id="allBtn">全員で聴く</button>
+<button type="button" class="ghost" id="memStop">とめる</button>
+<span class="meta" id="memInfo">4人それぞれの音を聴いてみよう（0 / 4）</span>
+</div>
+</section>
+
+</div></div>
+<script>
+var VER='0.1.0',BUILD='2026.12.12 23:50';
+document.getElementById('ver').textContent='v'+VER+' ・ '+BUILD;
+var $=function(i){return document.getElementById(i)};
+var app=$('app');
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/800);app.style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();
+function show(id){document.querySelectorAll('.scr').forEach(function(e){e.classList.toggle('on',e.id===id)});var f=$(id).querySelector('button.pri,button');if(f&&id!=='sSub')setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},400)}
+
+/* 音 */
+var KEYS=['vo','gt','ba','dr'],FILE={vo:'melody',gt:'chords',ba:'bass',dr:'drums'};
+var ac=null,buf={},ready=null,src=[],an={},gn={},t0=0,dur=118,raf=0,data=new Float32Array(1024);
+function load(){
+  if(ready)return ready;
+  var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();
+  ready=Promise.all(KEYS.map(function(k){return fetch('../song/'+FILE[k]+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,ng){ac.decodeAudioData(a,ok,ng)})}).then(function(b){buf[k]=b})}))
+  .then(function(){dur=buf.vo.duration;return true}).catch(function(){return false});
+  return ready;
+}
+function stopAll(){cancelAnimationFrame(raf);src.forEach(function(s){try{s.onended=null;s.stop()}catch(e){}});src=[]}
+function play(from,gains,onEnd){
+  stopAll();
+  t0=ac.currentTime+0.15-from;
+  KEYS.forEach(function(k){
+    var s=ac.createBufferSource();s.buffer=buf[k];
+    var g=ac.createGain();g.gain.value=gains?gains[k]:1;
+    var a=ac.createAnalyser();a.fftSize=1024;
+    s.connect(g);g.connect(a);a.connect(ac.destination);
+    s.start(ac.currentTime+0.15,from);src.push(s);an[k]=a;gn[k]=g;
+  });
+  src[0].onended=function(){stopAll();if(onEnd)onEnd()};
+}
+function level(k){an[k].getFloatTimeDomainData(data);var s=0;for(var i=0;i<1024;i+=4)s+=data[i]*data[i];return Math.min(1,Math.sqrt(s/256)*16)}
+function fmt(x){x=Math.max(0,x);return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')}
+
+/* タイトル → 字幕 */
+var subT=[];
+$('startBtn').onclick=function(){
+  load();try{ac.resume()}catch(e){}
+  show('sSub');
+  var ls=document.querySelectorAll('#sSub .ln');
+  [700,2500,4300].forEach(function(ms,i){subT.push(setTimeout(function(){ls[i].classList.add('on')},ms))});
+  subT.push(setTimeout(goReady,6000));
+};
+function goReady(){subT.forEach(clearTimeout);document.querySelectorAll('#sSub .ln').forEach(function(e){e.classList.add('on')});$('goBtn').classList.add('on');$('goBtn').tabIndex=0;try{$('goBtn').focus({preventScroll:true})}catch(e){}}
+$('skip').onclick=goReady;
+$('goBtn').onclick=function(){app.classList.add('stg');app.classList.remove('big');show('sStage')};
+
+/* ステージ → ライブ */
+var seen={},n=0,lv={};
+$('listenBtn').onclick=function(){
+  var b=this;if(b.disabled)return;b.disabled=true;b.querySelector('span').textContent='準備中…';
+  try{ac.resume()}catch(e){}
+  load().then(function(ok){
+    b.disabled=false;b.querySelector('span').textContent='聴く';
+    if(!ok){$('err').hidden=false;return}
+    app.classList.add('big');show('sLive');$('msg').textContent='開演';
+    seen={};n=0;KEYS.forEach(function(k){lv[k]=0});
+    setTimeout(function(){play(0,null,liveEnd);liveLoop()},1300);
+  });
+};
+function light(){KEYS.forEach(function(k){var v=lv[k]||0;$('sp_'+k).setAttribute('opacity',(0.03+v*0.42).toFixed(3));$('li_'+k).setAttribute('opacity',(Math.min(1,v*1.1)).toFixed(3))})}
+function liveLoop(){
+  if(!src.length)return;
+  KEYS.forEach(function(k){var v=level(k);lv[k]=v>lv[k]?v:lv[k]*0.92;
+    if(!seen[k]&&v>0.2){seen[k]=1;n++;$('msg').textContent=(k==='vo'&&n===1)?'1人目が、歌いはじめた':n+'人目の音が加わった'}});
+  light();
+  var el=ac.currentTime-t0;$('prog').style.width=Math.min(100,el/dur*100)+'%';$('time').textContent=fmt(el)+' / '+fmt(dur);
+  raf=requestAnimationFrame(liveLoop);
+}
+function liveEnd(){KEYS.forEach(function(k){lv[k]=0});light();$('endT').textContent='ステージには、'+(n||4)+'人いた。';show('sEnd');try{localStorage.setItem('stage-1-1','1')}catch(e){}}
+$('stopBtn').onclick=function(){stopAll();liveEnd()};
+$('againBtn').onclick=function(){show('sStage');app.classList.remove('big')};
+
+/* メンバー紹介 */
+var MEM=[
+ {k:'vo',c:'#F2A541',name:'ボーカル ＝ メロディ',role:'歌でみんなをひっぱる',d:'曲のいちばん目立つ「主役」の音。口ずさめるのはこの音。',svg:"<svg aria-hidden=\"true\" preserveAspectRatio=\"xMidYMax slice\" viewBox=\"0 0 270 250\"><polygon points=\"0,250 0,170 270,30 270,250\" fill=\"#D98A2B\"/><polygon points=\"120,126 150,126 153,166 117,166\" fill=\"#C99175\"/><polygon points=\"58,250 70,184 118,160 152,160 200,184 212,250\" fill=\"#1F2A44\"/><polygon points=\"140,160 152,160 200,184 212,250 156,250\" fill=\"#141B2E\"/><polygon points=\"120,161 150,161 135,196\" fill=\"#F4EFE6\"/><polygon points=\"106,70 164,70 167,112 153,138 135,147 117,138 103,112\" fill=\"#F2CDB0\"/><polygon points=\"150,70 164,70 167,112 153,138 140,145 150,108\" fill=\"#C99175\"/><polygon points=\"115,101 128,99 128,104 115,106\" fill=\"#1E1B24\"/><polygon points=\"142,99 155,101 155,106 142,104\" fill=\"#1E1B24\"/><polygon points=\"130,124 142,123 136,128\" fill=\"#B0705A\"/><polygon points=\"103,104 100,56 122,36 160,34 175,56 172,92 163,72 140,64 118,82 107,72\" fill=\"#2A2438\"/><polygon points=\"126,44 152,42 140,54\" fill=\"#4A4060\"/><polygon points=\"166,250 178,250 174,196 166,196\" fill=\"#2B2B33\"/><polygon points=\"160,176 176,172 182,188 166,194\" fill=\"#3A3A46\"/><polygon points=\"160,176 168,174 172,190 166,194\" fill=\"#55555F\"/></svg>"},
+ {k:'gt',c:'#4FA3E0',name:'ギター ＝ コード',role:'曲の雰囲気をつくる',d:'いくつかの音を重ねて、明るい・切ないなどの色をつける。',svg:"<svg aria-hidden=\"true\" preserveAspectRatio=\"xMidYMax slice\" viewBox=\"0 0 270 250\"><polygon points=\"0,250 0,170 270,30 270,250\" fill=\"#3A86C2\"/><polygon points=\"120,126 150,126 153,166 117,166\" fill=\"#C99175\"/><polygon points=\"58,250 70,184 118,160 152,160 200,184 212,250\" fill=\"#F4EFE6\"/><polygon points=\"140,160 152,160 200,184 212,250 156,250\" fill=\"#C9C1D6\"/><polygon points=\"120,161 150,161 135,196\" fill=\"#2A2438\"/><polygon points=\"106,70 164,70 167,112 153,138 135,147 117,138 103,112\" fill=\"#F2CDB0\"/><polygon points=\"150,70 164,70 167,112 153,138 140,145 150,108\" fill=\"#C99175\"/><polygon points=\"115,101 128,99 128,104 115,106\" fill=\"#1E1B24\"/><polygon points=\"142,99 155,101 155,106 142,104\" fill=\"#1E1B24\"/><polygon points=\"130,124 142,123 136,128\" fill=\"#B0705A\"/><polygon points=\"99,78 104,46 135,28 166,46 171,78\" fill=\"#E8667A\"/><polygon points=\"99,70 171,70 171,82 99,82\" fill=\"#B84459\"/><polygon points=\"135,28 166,46 171,70 150,70\" fill=\"#C9506A\"/><polygon points=\"118,214 232,148 238,158 124,226\" fill=\"#8A5A2B\"/><polygon points=\"64,250 60,212 86,194 118,202 132,228 124,250\" fill=\"#C4472E\"/><polygon points=\"98,198 118,202 132,228 124,250 104,250 112,222\" fill=\"#93321F\"/><polygon points=\"88,214 104,210 108,222 92,226\" fill=\"#2A2438\"/></svg>"},
+ {k:'ba',c:'#7BD389',name:'ベース ＝ 低い音',role:'曲の土台をささえる',d:'いちばん低い音で、コードとリズムをつなぐ。',svg:"<svg aria-hidden=\"true\" preserveAspectRatio=\"xMidYMax slice\" viewBox=\"0 0 270 250\"><polygon points=\"0,250 0,170 270,30 270,250\" fill=\"#5DB570\"/><polygon points=\"96,150 98,62 120,38 152,36 174,58 176,150 160,140 162,90 110,90 108,140\" fill=\"#2A2438\"/><polygon points=\"120,126 150,126 153,166 117,166\" fill=\"#C99175\"/><polygon points=\"58,250 70,184 118,160 152,160 200,184 212,250\" fill=\"#2A2438\"/><polygon points=\"140,160 152,160 200,184 212,250 156,250\" fill=\"#18141F\"/><polygon points=\"120,161 150,161 135,196\" fill=\"#7BD389\"/><polygon points=\"106,70 164,70 167,112 153,138 135,147 117,138 103,112\" fill=\"#F2CDB0\"/><polygon points=\"150,70 164,70 167,112 153,138 140,145 150,108\" fill=\"#C99175\"/><polygon points=\"115,101 128,99 128,104 115,106\" fill=\"#1E1B24\"/><polygon points=\"142,99 155,101 155,106 142,104\" fill=\"#1E1B24\"/><polygon points=\"130,124 142,123 136,128\" fill=\"#B0705A\"/><polygon points=\"104,80 110,52 134,42 164,50 168,80 150,66 128,70\" fill=\"#2A2438\"/><polygon points=\"132,46 156,48 146,56\" fill=\"#4A4060\"/><polygon points=\"122,206 258,120 264,130 128,218\" fill=\"#6B4423\"/><polygon points=\"70,250 66,214 92,196 122,204 134,232 126,250\" fill=\"#1F2A44\"/><polygon points=\"104,200 122,204 134,232 126,250 108,250 116,224\" fill=\"#141B2E\"/></svg>"},
+ {k:'dr',c:'#E8667A',name:'ドラム ＝ リズム',role:'曲のノリをきめる',d:'ドン・タン・チッで、テンポと気持ちよさをつくる。',svg:"<svg aria-hidden=\"true\" preserveAspectRatio=\"xMidYMax slice\" viewBox=\"0 0 270 250\"><polygon points=\"0,250 0,170 270,30 270,250\" fill=\"#C9485E\"/><polygon points=\"120,126 150,126 153,166 117,166\" fill=\"#C99175\"/><polygon points=\"58,250 70,184 118,160 152,160 200,184 212,250\" fill=\"#1F2A44\"/><polygon points=\"140,160 152,160 200,184 212,250 156,250\" fill=\"#141B2E\"/><polygon points=\"120,161 150,161 135,196\" fill=\"#F4EFE6\"/><polygon points=\"106,70 164,70 167,112 153,138 135,147 117,138 103,112\" fill=\"#F2CDB0\"/><polygon points=\"150,70 164,70 167,112 153,138 140,145 150,108\" fill=\"#C99175\"/><polygon points=\"115,101 128,99 128,104 115,106\" fill=\"#1E1B24\"/><polygon points=\"142,99 155,101 155,106 142,104\" fill=\"#1E1B24\"/><polygon points=\"130,124 142,123 136,128\" fill=\"#B0705A\"/><polygon points=\"102,74 107,46 118,52 124,32 136,46 148,30 154,48 166,42 168,74\" fill=\"#2A2438\"/><polygon points=\"101,70 169,70 169,80 101,80\" fill=\"#F2A541\"/><polygon points=\"148,30 154,48 166,42 168,70 150,70\" fill=\"#4A4060\"/><polygon points=\"60,160 66,156 150,236 144,240\" fill=\"#E9D3A8\"/><polygon points=\"210,160 216,164 128,240 122,236\" fill=\"#E9D3A8\"/></svg>"}
+];
+var solo=null,heard={},memOn=false,FROM=36;
+MEM.forEach(function(m){
+  var b=document.createElement('button');b.type='button';b.className='card';b.id='c_'+m.k;b.style.setProperty('--c',m.c);
+  b.setAttribute('aria-pressed','false');
+  b.innerHTML='<div class="pic" style="background:'+m.c+'">'+m.svg+'<div class="lv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><div class="tx"><span class="k" style="color:'+m.c+'">'+m.name+'</span><span class="r">'+m.role+'</span><span class="d">'+m.d+'</span><span class="b" style="background:'+m.c+'">この人だけ聴く</span></div>';
+  b.onclick=function(){solo=(solo===m.k)?null:m.k;if(solo){heard[m.k]=1}memPlay()};
+  $('cards').appendChild(b);
+});
+function gainsNow(){var g={};KEYS.forEach(function(k){g[k]=(!solo||solo===k)?1:0});return g}
+function memUI(){
+  MEM.forEach(function(m){var c=$('c_'+m.k),on=solo===m.k;c.classList.toggle('solo',on);c.classList.toggle('off',!!solo&&!on);c.setAttribute('aria-pressed',String(on));c.querySelector('.b').textContent=on?'■ この人だけ再生中':'この人だけ聴く'});
+  var h=Object.keys(heard).length;$('memInfo').textContent=h>=4?'4人全員の音を聴けた！ それぞれ、ちがう役割があったね。':'4人それぞれの音を聴いてみよう（'+h+' / 4）';
+}
+function memPlay(){
+  try{ac.resume()}catch(e){}
+  var g=gainsNow();
+  if(memOn&&src.length){var t=ac.currentTime;KEYS.forEach(function(k){gn[k].gain.setTargetAtTime(g[k],t,0.03)})}
+  else{memOn=true;play(FROM,g,function(){memOn=false;memUI()});memLoop()}
+  memUI();
+}
+function memLoop(){
+  if(!src.length){MEM.forEach(function(m){$('c_'+m.k).querySelectorAll('.lv i').forEach(function(i){i.style.height='4px'})});return}
+  MEM.forEach(function(m){var v=level(m.k);var is=$('c_'+m.k).querySelectorAll('.lv i');is.forEach(function(i,j){i.style.height=(4+Math.max(0,v*28-j*3)*(0.6+0.4*Math.random())).toFixed(0)+'px'})});
+  raf=requestAnimationFrame(memLoop);
+}
+$('memBtn').onclick=function(){app.classList.remove('stg','big');show('sMem');solo=null;memUI()};
+$('allBtn').onclick=function(){solo=null;memPlay()};
+$('memStop').onclick=function(){stopAll();memOn=false;memLoop();memUI()};
+</script>
+</body>
+</html>
