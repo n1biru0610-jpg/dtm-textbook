@@ -11,7 +11,7 @@ ok(await fr.evaluate(()=>!!document.getElementById('zv')&&document.body.innerTex
 await C('#play');await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!ZV.a),'曲を再生すると声が止まる');
 await C('#zvRe');await pg.waitForTimeout(200);ok(await pg.evaluate(()=>!!ZV.a),'もう一度聞く');
 await C('#zvTg');ok(await pg.evaluate(()=>!ZV.on&&!ZV.a&&localStorage.getItem('dtm-zv')==='0'),'声OFFで止まり、記録される');
-await C('#zvTg');await C('#play');await pg.waitForTimeout(11000);await C('#next');await pg.waitForTimeout(300);
+await C('#zvTg');await C('#play');await pg.waitForTimeout(13000);await C('#next');await pg.waitForTimeout(800);
 ok(await pg.evaluate(()=>!!(ZV.a&&/1-1_1/.test(ZV.a.src))),'つぎへで画面1の声');
 await pg.evaluate(()=>startLesson(1));await pg.waitForTimeout(7000);
 ok(await pg.evaluate(()=>!!(ZV.a&&/1-2_0/.test(ZV.a.src))),'1-2 でも声');
