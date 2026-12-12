@@ -9,5 +9,10 @@ for name,x in zip(['FIG_VO','FIG_GT','FIG_BA','FIG_DR'],sv):
     x=x.replace('width="100%" height="250"','preserveAspectRatio="xMidYMax slice"')
     src=src.replace('svg:'+name,'svg:'+json.dumps(x,ensure_ascii=False))
 assert 'FIG_' not in src
+sys.path.insert(0,'_dev/tools')
+import stage_perf
+fi,pf=stage_perf.svg()
+assert src.count('{{FILT}}')==1 and src.count('{{PERF}}')==1
+src=src.replace('{{FILT}}',fi).replace('{{PERF}}',pf)
 os.makedirs('preview/stage',exist_ok=True)
 open('preview/stage/index.html','w',encoding='utf8').write(src);print('ok',len(src))
