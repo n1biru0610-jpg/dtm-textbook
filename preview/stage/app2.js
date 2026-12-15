@@ -370,7 +370,7 @@
     bPut.onclick = function () { mode = 'put'; bPut.classList.add('on'); bLong.classList.remove('on'); }; bLong.onclick = function () { mode = 'long'; bLong.classList.add('on'); bPut.classList.remove('on'); };
     var g = el('div', { cls: 'grid roll', style: 'grid-template-columns:96px repeat(' + n + ',minmax(0,1fr))' });
     g.appendChild(el('span', { cls: 'hd' }, '小節→'));
-    for (var i = 0; i < n; i++) { var st = i * res; g.appendChild(el('span', { cls: 'hd' + (st % 16 === 0 ? ' b' : '') }, st % 16 === 0 ? String(st / 16 + 1) : (st % 4 === 0 ? '・' : ''))); }
+    for (var i = 0; i < n; i++) { var st = i * res; var km = s.kickMark && song.dr.k[st % 16]; g.appendChild(el('span', { cls: 'hd' + (st % 16 === 0 ? ' b' : ''), style: km ? 'color:#E8667A' : '' }, (st % 16 === 0 ? String(st / 16 + 1) : (st % 4 === 0 ? '・' : '')) + (km ? '<br>●' : ''))); }
     var cells = [];
     rows.forEach(function (p, ri) {
       var nm = EN.note(p); var isC = p % 12 === 0;
@@ -410,6 +410,7 @@
     if (s.copyBtn) { var cp = el('button', { type: 'button', cls: 'btn' }, '1〜2小節目を3〜4小節目にコピー'); cp.onclick = function () { notes = notes.filter(function (x) { return x.c < n / 2; }); var add = notes.map(function (x) { return { c: x.c + n / 2, l: Math.min(x.l, n / 2), p: x.p }; }); notes = notes.concat(add); draw(); chk(); }; row.appendChild(cp); }
     var cl = el('button', { type: 'button', cls: 'btn' }, '全部消す'); cl.onclick = function () { notes = []; draw(); chk(); }; row.appendChild(cl);
     if (!s.noLong) { row.appendChild(el('span', { style: 'width:12px' })); row.appendChild(bPut); row.appendChild(bLong); }
+    if (s.showChords) { var cr = el('div', { style: 'display:grid;grid-template-columns:96px repeat(' + bars + ',minmax(0,1fr));gap:4px;font-size:14px;color:var(--sub)' }); cr.appendChild(el('span', {}, 'コード')); for (var b = 0; b < bars; b++) { var c = song.gt[b] || 'C'; cr.appendChild(el('span', { style: 'padding:4px 8px;border-radius:6px;background:#1F2A3A;color:#9ECBF0' }, '<b>' + c + '</b>　根音：' + EN.ROOT[c])); } w.appendChild(cr); }
     w.appendChild(g); w.appendChild(row);
     function chk() { if (!cb) return; var r = s.check ? s.check(out(), { bars: bars }) : [true]; cb(r[0], r[1]); }
     draw(); chk();
@@ -417,6 +418,7 @@
   };
 
   /* コードを小節に置く：pal=['C','F','G','Am'] */
+  window.chTones = chTones;
   function chTones(c) { return EN.CH[c].map(function (m) { return EN.note(m).ja; }).join('・'); }
   WIDGETS.chords = function (w, s, cb) {
     var song = EN.song(), bars = 4, pal = s.pal || ['C', 'F', 'G', 'Am'];

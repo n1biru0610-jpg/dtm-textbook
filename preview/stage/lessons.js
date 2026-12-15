@@ -20,6 +20,9 @@
   function chord(c, o) { EN.stop(); var t = EN.ctx().currentTime + 0.05; EN.voice(c).forEach(function (m, j) { EN.pluck(t + j * ((o && o.arp) ? 0.25 : 0.015), m, 1.6); }); }
   function prog(list, o) { o = o || {}; EN.play(EN.pat({ bars: list.length, gt: list, vo: o.vo || [], dr: o.dr || { k: [], s: [], h: [] }, ba: [], crh: o.crh || 'whole' }), null, { loops: 1 }); }
   function hasPc(c, p) { return EN.CH[c].some(function (m) { return m % 12 === p % 12; }); }
+  var BROWS = [48, 47, 45, 43, 41, 40, 38, 36];
+  function rootPc(c) { return EN.CH[c][0] % 12; }
+  function bassLine(list, o) { o = o || {}; var ba = []; list.forEach(function (c, b) { [0, 4, 8, 12].forEach(function (q) { ba.push({ s: b * 16 + q, l: 4, p: 36 + rootPc(c) }); }); }); EN.play(EN.pat({ bars: list.length, gt: list, ba: o.noBass ? [] : ba, vo: [], dr: o.dr || EN.song().dr, crh: 'whole' }), null, { loops: 1 }); }
   window.LESSONS = [
   /* ===== 2章 リズム ===== */
   { id: '2-1', ch: 2, w: 'dr', title: 'テンポとBPM', steps: [
@@ -281,6 +284,50 @@
       { q: 'この中でマイナーコードは？', ch: ['Dm', 'C', 'F', 'G'], a: 0 }] },
     { type: 'talk', lines: ['いい響き！ メロディもコードも、きみの曲になってきた。', '最後のパーツはベース。ベースのところへ行っておいで。'] }
   ], summary: 'きみの曲のコード進行が完成。', clear: '4章クリア！ きみの曲にコードが入った。' },
+  /* ===== 5章 ベース ===== */
+  { id: '5-1', ch: 5, w: 'ba', title: 'ベースってなに？', steps: [
+    { type: 'talk', lines: ['……来たね。ベースだ。', 'ベースは目立たないけど、曲の土台なんだ。ないと、すかすかになる。'] },
+    { type: 'info', say: 'あるのと、ないの。聴きくらべてみな。', title: 'ベースの役割とオクターブ',
+      body: 'ベースは、曲の中で<b>いちばん低い音を受け持つことが多い</b>楽器です。コードの<span class="term">根音</span>を低い音で弾いて、曲の土台を作ります。<br>ベースの音は、メロディやコードと同じ「ド」でも、<b>1〜2オクターブ低い</b>ドです。同じ音名でも、オクターブがちがうと高さがちがいます（3-1）。',
+      demos: [{ label: 'ベースあり', fn: function () { bassLine(EN.song().gt); } }, { label: 'ベースなし', fn: function () { bassLine(EN.song().gt, { noBass: true }); } }] },
+    { type: 'task', widget: 'roll', part: 'ba', rows: BROWS, bars: 4, res: 2, clear: true, withGt: true, showChords: true, color: '#7BD389', say: '1小節目のコードの根音を、1拍目に置いてみな。', title: '1小節目の根音を弾こう', goal: '1小節目の<b>1拍目</b>に、1小節目のコードの<b>根音</b>（コード名の音）を置きましょう。',
+      check: function (ns) { var c = EN.song().gt[0], n = ns.filter(function (x) { return x.s === 0; })[0]; if (!n) return [false, '']; return n.p % 12 === rootPc(c) ? [true, '根音が低く鳴ると、コードがどっしり安定しますね。'] : [false, 'それは ' + EN.note(n.p).ja + '。' + c + ' の根音は ' + EN.ROOT[c] + ' です。']; } },
+    { type: 'quiz', qs: [
+      { q: 'ベースがよく受け持つのは？', ch: ['いちばん低い音（コードの根音など）', 'いちばん高い音', 'メロディ', 'テンポを決める音'], a: 0 },
+      { q: 'ベースが入っているのはどっち？', play: [{ label: 'A', fn: function () { bassLine(['C', 'F', 'G', 'C'], { noBass: true }); } }, { label: 'B', fn: function () { bassLine(['C', 'F', 'G', 'C']); } }], ch: ['B', 'A'], a: 0 }] }
+  ], summary: 'ベース＝いちばん低い音を受け持つことが多い。根音で土台を作る。', clear: '……悪くない。' },
+
+  { id: '5-2', ch: 5, w: 'ba', title: '根音を弾こう', steps: [
+    { type: 'talk', lines: ['基本は「ルート弾き」。各小節のコードの根音を弾くんだ。'] },
+    { type: 'task', widget: 'roll', part: 'ba', rows: BROWS, bars: 4, res: 2, withGt: true, showChords: true, color: '#7BD389', say: '4つの小節、ぜんぶ。', title: '4小節ぶんの根音を置こう', goal: '各小節の<b>1拍目</b>に、その小節のコードの<b>根音</b>を置きましょう。「のばす」で長くしてもOK。',
+      check: function (ns) { var gt = EN.song().gt; for (var b = 0; b < 4; b++) { var n = ns.filter(function (x) { return x.s === b * 16; })[0]; if (!n) return [false, '']; if (n.p % 12 !== rootPc(gt[b])) return [false, (b + 1) + '小節目は ' + gt[b] + '。根音は ' + EN.ROOT[gt[b]] + ' です。']; } return [true, 'コードが変わるたびに、ベースも根音へ。これがルート弾きです。']; } },
+    { type: 'quiz', qs: [
+      { q: 'コードが G のとき、ルート弾きで弾く音は？', ch: ['ソ', 'ド', 'シ', 'レ'], a: 0, why: 'G の根音はソ。' },
+      { q: 'コードが Am のとき、ルート弾きで弾く音は？', ch: ['ラ', 'ド', 'ミ', 'ソ'], a: 0 }] }
+  ], summary: 'ルート弾き＝各小節のコードの根音を弾く。', clear: '土台ができた。' },
+
+  { id: '5-3', ch: 5, w: 'ba', title: 'ベースにリズムをつけよう', steps: [
+    { type: 'talk', lines: ['同じ根音でも、刻み方でノリが変わる。8分音符で刻むと、走る感じになる。'] },
+    { type: 'info', say: '聴きくらべ。', title: 'ベースのリズム',
+      body: '根音を<span class="term">4分音符</span>で刻むと落ち着いた感じ、<span class="term">8分音符</span>で刻むと前に進む感じになります。ときどきオクターブ上の根音や、コードのほかの音をまぜると、動きが出ます。',
+      demos: [{ label: '4分音符で刻む', fn: function () { bassLine(['C', 'F', 'G', 'C']); } }, { label: '8分音符で刻む', fn: function () { var ba = []; ['C', 'F', 'G', 'C'].forEach(function (c, b) { for (var q = 0; q < 16; q += 2) ba.push({ s: b * 16 + q, l: 2, p: 36 + rootPc(c) }); }); EN.play(EN.pat({ gt: ['C', 'F', 'G', 'C'], ba: ba, vo: [], crh: 'whole' }), null, { loops: 1 }); } }] },
+    { type: 'task', widget: 'roll', part: 'ba', rows: BROWS, bars: 4, res: 2, withGt: true, showChords: true, color: '#7BD389', say: '各小節に、4つ以上。', title: 'ベースを刻もう', goal: '各小節に音を<b>4つ以上</b>置きましょう。1拍目は根音のまま。ほかは根音か、オクターブ上の根音がおすすめです。',
+      check: function (ns) { var gt = EN.song().gt; for (var b = 0; b < 4; b++) { var bn = ns.filter(function (x) { return x.s >= b * 16 && x.s < b * 16 + 16; }); if (bn.length < 4) return [false, '']; var f = bn.filter(function (x) { return x.s === b * 16; })[0]; if (!f || f.p % 12 !== rootPc(gt[b])) return [false, (b + 1) + '小節目の1拍目を根音にしよう。']; } return [true, 'ベースが動き出した！']; } },
+    { type: 'quiz', qs: [
+      { q: '8分音符で刻んでいるベースはどっち？', play: [{ label: 'A', fn: function () { bassLine(['C', 'C']); } }, { label: 'B', fn: function () { var ba = []; for (var q = 0; q < 32; q += 2) ba.push({ s: q, l: 2, p: 36 }); EN.play(EN.pat({ bars: 2, gt: ['C', 'C'], ba: ba, vo: [], crh: 'whole' }), null, { loops: 1 }); } }], ch: ['B', 'A'], a: 0, why: 'Aは1拍に1回（4分音符）、Bは1拍に2回（8分音符）。' }] }
+  ], summary: 'ベースも刻み方でノリが変わる。4分音符は落ち着き、8分音符は前へ進む感じ。', clear: '……いいノリだ。' },
+
+  { id: '5-4', ch: 5, w: 'ba', title: 'キックとベースを合わせよう', steps: [
+    { type: 'talk', lines: ['最後のコツ。ベースは、ドラムのキックと仲がいいんだ。'] },
+    { type: 'info', say: '同じタイミングで鳴らすと、まとまる。', title: 'キックとベース',
+      body: 'キックとベースは、どちらも低い音です。<b>キックと同じタイミング</b>でベースを鳴らすと、低い音がひとかたまりになって、リズムがしっかりします。わざとずらして弾む感じを出す使い方もあります。<br>下のピアノロールの上に、きみのドラムのキックの位置を<span style="color:#E8667A">●</span>で出しています。' },
+    { type: 'task', widget: 'roll', part: 'ba', rows: BROWS, bars: 4, res: 2, withGt: true, showChords: true, kickMark: true, color: '#7BD389', say: '●のところに、ベースを。', title: 'キックの位置にベースを置こう', goal: '<span style="color:#E8667A">●</span>（キック）のある位置すべてに、ベースの音が鳴りはじめるようにしましょう。各小節の1拍目は根音で。これが、きみの曲のベースになります。',
+      check: function (ns) { var gt = EN.song().gt, k = EN.song().dr.k; for (var b = 0; b < 4; b++) { for (var q = 0; q < 16; q += 2) if (k[q]) { if (!ns.some(function (x) { return x.s === b * 16 + q; })) return [false, '']; } var f = ns.filter(function (x) { return x.s === b * 16; })[0]; if (!f || f.p % 12 !== rootPc(gt[b])) return [false, (b + 1) + '小節目の1拍目を根音にしよう。']; } return [true, 'キックとベースがそろった！ きみの曲のベースの完成です。']; } },
+    { type: 'quiz', qs: [
+      { q: 'キックとベースを同じタイミングで鳴らすと？', ch: ['低い音がまとまり、リズムがしっかりする', '音が高くなる', 'テンポが速くなる', 'メロディが聴こえなくなる'], a: 0 }] },
+    { type: 'talk', lines: ['……これで、ドラム・メロディ・コード・ベース。4つそろったな。', 'あとは曲の形にして、本番だ。みんなのところへ戻ろう。'] }
+  ], summary: 'キックとベースのタイミングをそろえると、リズムがしっかりする。', clear: '5章クリア！ きみの曲に4つの要素がそろった。' },
+
 
 
   ];

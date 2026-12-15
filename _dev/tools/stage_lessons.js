@@ -1,6 +1,6 @@
 // レッスンを最初から最後まで自動で通すテスト：node stage_lessons.js <章番号> [スクショ先]
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
-const CH=+(process.argv[2]||2),OUT=process.argv[3]||'';
+const ARG=String(process.argv[2]||'2'),OUT=process.argv[3]||'';const CHS=ARG.includes('-')?(()=>{const [a,b]=ARG.split('-').map(Number);const r=[];for(let i=a;i<=b;i++)r.push(i);return r})():[+ARG];const CH=CHS[0];
 // 作業のこたえ（格子：段ごとに 16文字）
 // ピアノロール：作業のタイトル → [[音名+オクターブ, 列]]（1列＝8分音符、1小節＝8列）
 const ROLL={
@@ -25,7 +25,7 @@ ok(await pg.evaluate(()=>!document.getElementById('contBtn').hidden),'タイト�
 await pg.click('#contBtn');await pg.waitForTimeout(900);
 ok(await pg.evaluate(()=>document.getElementById('sSet').classList.contains('on')),'セットリストが出る');
 if(OUT)await pg.screenshot({path:OUT+'/set.png'});
-const ids=await pg.evaluate(c=>LESSONS.filter(l=>l.ch===c).map(l=>l.id),CH);
+const ids=await pg.evaluate(cs=>LESSONS.filter(l=>cs.includes(l.ch)).map(l=>l.id),CHS);
 for(const id of ids){
   const btn=await pg.$('.lsn[data-id="'+id+'"]');ok(btn&&!(await btn.isDisabled()),id+' が開ける');
   await btn.click();await pg.waitForTimeout(500);
@@ -49,6 +49,13 @@ for(const id of ids){
           await pg.evaluate(([r,want])=>{const lb={k:'キック',s:'スネア',h:'ハイハット'}[r];const cells=[...document.querySelectorAll('.grid .cell')].filter(c=>c.getAttribute('aria-label').startsWith(lb));cells.forEach((c,i)=>{const on=c.classList.contains('on');if(on!==(want[i]==='x')&&!c.disabled)c.click()})},[r,want]);}
       } else if(w==='roll'){
         const h=await pg.evaluate(()=>document.querySelector('#lWork h3').textContent);
+        if(/根音|ベース|キックの位置/.test(h)){
+          await pg.evaluate(()=>{const song=EN.song(),k=song.dr.k;const lbs=[...document.querySelectorAll('.roll .lb')];
+            const want=[];for(let b=0;b<4;b++){const pc=EN.CH[song.gt[b]][0]%12;const en=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][pc];
+              const cols=new Set([0,2,4,6]);for(let q=0;q<16;q+=2)if(k[q])cols.add(q/2);
+              cols.forEach(c=>want.push([en,b*8+c]))}
+            want.forEach(([en,c])=>{const lb=lbs.find(x=>{const t=x.textContent;return t.includes(' '+en+'2')||t.includes(' '+en+'3')});let e=lb;for(let i=0;i<=c;i++)e=e.nextElementSibling;if(!e.classList.contains('on'))e.click()})});
+        }
         for(const a of (ROLL[h]||[])){
           if(a==='COPY'){await pg.evaluate(()=>[...document.querySelectorAll('#lWork .btn')].find(b=>/コピー/.test(b.textContent)).click());continue}
           await pg.evaluate(([en,c])=>{const lbs=[...document.querySelectorAll('.roll .lb')];const lb=lbs.find(x=>x.textContent.includes(en));let e=lb;for(let i=0;i<=c;i++)e=e.nextElementSibling;e.click()},a);
@@ -80,5 +87,5 @@ for(const id of ids){
 }
 const song=await pg.evaluate(()=>EN.song());
 ok(song.bpm>=80&&song.bpm<=130,'曲のテンポ '+song.bpm);
-if(CH===2){const kk=song.dr.k.slice(0,16).map(x=>x?'x':'.').join('');ok(kk==='x.....x.x.......','曲のドラム（2-7で作ったもの）が保存されている '+kk+' s='+song.dr.s.slice(0,16).map(x=>x?'x':'.').join(''));}
+if(CH===2)if(CHS.includes(2)){const kk=song.dr.k.slice(0,16).map(x=>x?'x':'.').join('');ok(kk==='x.....x.x.......','曲のドラム（2-7で作ったもの）が保存されている '+kk+' s='+song.dr.s.slice(0,16).map(x=>x?'x':'.').join(''));}
 ok(errs.length===0,'エラー0件 '+errs.join(' | '));console.log(ng?'結果：NGあり':'結果：すべてOK');await b.close()})()
