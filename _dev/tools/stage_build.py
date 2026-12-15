@@ -17,11 +17,13 @@ src=src.replace('{{FILT}}',fi).replace('{{PERF}}',pf)
 os.makedirs('preview/stage',exist_ok=True)
 open('preview/stage/index.html','w',encoding='utf8').write(src);print('ok',len(src))
 
-# 先生の顔（メンバー紹介の4人の絵）
+# 先生の顔：ステージの演者の上半身（stage_perf から）
 import json as _j
 _pt={}
-for _k,_x in zip(['vo','gt','ba','dr'],sv):
-    _pt[_k]=_x.replace('width="100%" height="250"','preserveAspectRatio="xMidYMin slice"')
+for _k in ['vo','gt','ba','dr']:
+    _p=stage_perf.perf(_k)
+    _in=_p['back']+_p['body']+_p['armBack']+_p['head']+_p['inst']+_p['armFront']
+    _pt[_k]='<svg viewBox="-62 -300 124 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+_in+'</svg>'
 _pt['all']=_pt['vo']
 open('preview/stage/portraits.js','w',encoding='utf8').write('window.PORTRAIT='+_j.dumps(_pt,ensure_ascii=False)+';')
 print('portraits ok')

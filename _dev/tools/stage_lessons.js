@@ -2,6 +2,15 @@
 const {chromium}=require('/opt/npm-tools/node_modules/playwright');
 const CH=+(process.argv[2]||2),OUT=process.argv[3]||'';
 // 作業のこたえ（格子：段ごとに 16文字）
+// ピアノロール：作業のタイトル → [[音名+オクターブ, 列]]（1列＝8分音符、1小節＝8列）
+const ROLL={
+ '5つの音で並べてみよう':[['E4',0],['G4',1],['A4',2],['G4',4],['E4',6]],
+ 'ラの音だけでリズムを作ろう':[['A4',0],['A4',1],['A4',2],['A4',4],['A4',5],['A4',8]],
+ '高さをつけよう':[['E4',0],['G4',1],['C4',8]],
+ '4小節目をドで終わらせよう':[['G4',16],['E4',18],['C4',24]],
+ 'くりかえして、最後を変えよう':['COPY',['E4',26],['C4',28]],
+ '問いかけとこたえを作ろう':[['G4',12]]
+};
 const SOL={
  '2-4':{k:'x...x...x...x...'},'2-5':{s:'....x.......x...'},'2-6':{h:'x.x.x.x.x.x.x.x.'},
  '2-7':{k:'x.....x.x.......'},'2-8':{h:'..x...x...x...x.'},'2-9':{k:'x.......x.......',s:'....x...........',h:'x.x.x.x.x.x.....'}
@@ -36,6 +45,14 @@ for(const id of ids){
       if(w==='drums'&&SOL[id]){
         for(const r of Object.keys(SOL[id])){const want=SOL[id][r];
           await pg.evaluate(([r,want])=>{const lb={k:'キック',s:'スネア',h:'ハイハット'}[r];const cells=[...document.querySelectorAll('.grid .cell')].filter(c=>c.getAttribute('aria-label').startsWith(lb));cells.forEach((c,i)=>{const on=c.classList.contains('on');if(on!==(want[i]==='x')&&!c.disabled)c.click()})},[r,want]);}
+      } else if(w==='roll'){
+        const h=await pg.evaluate(()=>document.querySelector('#lWork h3').textContent);
+        for(const a of (ROLL[h]||[])){
+          if(a==='COPY'){await pg.evaluate(()=>[...document.querySelectorAll('#lWork .btn')].find(b=>/コピー/.test(b.textContent)).click());continue}
+          await pg.evaluate(([en,c])=>{const lbs=[...document.querySelectorAll('.roll .lb')];const lb=lbs.find(x=>x.textContent.includes(en));let e=lb;for(let i=0;i<=c;i++)e=e.nextElementSibling;e.click()},a);
+        }
+      } else if(w==='keys'){
+        await pg.evaluate(()=>{[...document.querySelectorAll('.kb .wk')].forEach(b=>b.click())});
       } else if(w==='count'){
         await pg.click('#lWork .btn.play');
         for(let i=0;i<6;i++){await pg.evaluate(()=>new Promise(res=>{const c=EN.ctx();const bar=60/EN.song().bpm*4;(function lp(){const t=c.currentTime-EN.t0();const ph=((t%bar)+bar)%bar;if(t>0&&ph<0.03){[...document.querySelectorAll('#lWork .btn')].find(b=>/1拍目/.test(b.textContent)).click();setTimeout(res,300)}else requestAnimationFrame(lp)})()}))}
