@@ -11,6 +11,8 @@ const ROLL={
  'くりかえして、最後を変えよう':['COPY',['E4',26],['C4',28]],
  '問いかけとこたえを作ろう':[['G4',12]]
 };
+const CHO={'コード進行を作ろう':['C','Am','F','G'],'4小節目を C で終わらせよう':['C','F','G','C'],'きみのメロディにコードをつけよう':['C','Am','F','C'],'王道進行を作ろう':['F','G','Em','Am'],'きみの曲のコードを作ろう':['C','Am','F','C']};
+const KEYS2={'ドから上のドまで弾こう':[0,1,2,3,4,5,6,7],'Cコードの音を弾こう':[0,2,4],'Gコードの音を弾こう':[4,6,8]};
 const SOL={
  '2-4':{k:'x...x...x...x...'},'2-5':{s:'....x.......x...'},'2-6':{h:'x.x.x.x.x.x.x.x.'},
  '2-7':{k:'x.....x.x.......'},'2-8':{h:'..x...x...x...x.'},'2-9':{k:'x.......x.......',s:'....x...........',h:'x.x.x.x.x.x.....'}
@@ -40,7 +42,7 @@ for(const id of ids){
       await pg.click('#lNext');await pg.waitForTimeout(200);continue}
     // 作業
     const w0=await pg.evaluate(id=>{const L=LESSONS.find(l=>l.id===id);const s=L.steps.find(s=>s.type==='task'&&document.querySelector('#lWork h3')&&document.querySelector('#lWork h3').textContent===s.title);return s?s.widget:null},id);
-    if(st.next===false||(w0==='drums'&&SOL[id])){
+    if(st.next===false||(w0==='drums'&&SOL[id])||w0==='chords'){
       const w=await pg.evaluate(id=>{const L=LESSONS.find(l=>l.id===id);const s=L.steps.find(s=>s.type==='task'&&document.querySelector('#lWork h3').textContent===s.title);return s?s.widget:null},id);
       if(w==='drums'&&SOL[id]){
         for(const r of Object.keys(SOL[id])){const want=SOL[id][r];
@@ -52,7 +54,13 @@ for(const id of ids){
           await pg.evaluate(([en,c])=>{const lbs=[...document.querySelectorAll('.roll .lb')];const lb=lbs.find(x=>x.textContent.includes(en));let e=lb;for(let i=0;i<=c;i++)e=e.nextElementSibling;e.click()},a);
         }
       } else if(w==='keys'){
-        await pg.evaluate(()=>{[...document.querySelectorAll('.kb .wk')].forEach(b=>b.click())});
+        const h=await pg.evaluate(()=>document.querySelector('#lWork h3').textContent);
+        await pg.evaluate(ix=>{const k=[...document.querySelectorAll('.kb .wk')];ix.forEach(i=>k[i].click())},KEYS2[h]||[]);
+      } else if(w==='chords'){
+        const h=await pg.evaluate(()=>document.querySelector('#lWork h3').textContent);
+        await pg.evaluate(cs=>{const sl=[...document.querySelectorAll('#lWork .slot')];cs.forEach((c,i)=>{sl[i].click();[...document.querySelectorAll('#lWork .chb')].find(b=>b.querySelector('b').textContent===c).click()})},CHO[h]||[]);
+      } else if(w==='crh'){
+        await pg.evaluate(()=>{const sl=[...document.querySelectorAll('#lWork .slot')];sl[2].click();sl[3].click()});
       } else if(w==='count'){
         await pg.click('#lWork .btn.play');
         for(let i=0;i<6;i++){await pg.evaluate(()=>new Promise(res=>{const c=EN.ctx();const bar=60/EN.song().bpm*4;(function lp(){const t=c.currentTime-EN.t0();const ph=((t%bar)+bar)%bar;if(t>0&&ph<0.03){[...document.querySelectorAll('#lWork .btn')].find(b=>/1拍目/.test(b.textContent)).click();setTimeout(res,300)}else requestAnimationFrame(lp)})()}))}

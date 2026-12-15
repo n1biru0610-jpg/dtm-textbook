@@ -17,6 +17,9 @@
   var PEN = [72, 69, 67, 64, 62, 60], SCALE = [72, 71, 69, 67, 65, 64, 62, 60];
   function cnt(ns, a, b) { return ns.filter(function (x) { return x.s >= a * 16 && x.s < b * 16; }); }
   function last(ns) { return ns.length ? ns[ns.length - 1] : null; }
+  function chord(c, o) { EN.stop(); var t = EN.ctx().currentTime + 0.05; EN.voice(c).forEach(function (m, j) { EN.pluck(t + j * ((o && o.arp) ? 0.25 : 0.015), m, 1.6); }); }
+  function prog(list, o) { o = o || {}; EN.play(EN.pat({ bars: list.length, gt: list, vo: o.vo || [], dr: o.dr || { k: [], s: [], h: [] }, ba: [], crh: o.crh || 'whole' }), null, { loops: 1 }); }
+  function hasPc(c, p) { return EN.CH[c].some(function (m) { return m % 12 === p % 12; }); }
   window.LESSONS = [
   /* ===== 2章 リズム ===== */
   { id: '2-1', ch: 2, w: 'dr', title: 'テンポとBPM', steps: [
@@ -194,6 +197,91 @@
       { q: 'ハ長調の音階（ドレミファソラシ）に入っていない音は？', ch: ['ファ#（黒い鍵盤）', 'ファ', 'シ', 'レ'], a: 0, why: 'ハ長調の音階は、白い鍵盤の7つの音です。' }] },
     { type: 'talk', lines: ['すごくいいメロディ！ 歌うのが楽しみだよ。', '次はギターのところへ。メロディに「コード」をつけてもらおう。'] }
   ], summary: 'ハ長調の音階＝ドレミファソラシ。きみの曲のメロディが完成。', clear: '3章クリア！ きみの曲にメロディが入った。' },
+  /* ===== 4章 コード ===== */
+  { id: '4-1', ch: 4, w: 'gt', title: 'コードってなに？', steps: [
+    { type: 'talk', lines: ['やあ、ギターだよ。メロディできたんだって？', 'じゃあ次は、その後ろで鳴る「コード」を作ろう。', 'コードは、いくつかの音を同時に鳴らした「和音」のことなんだ。'] },
+    { type: 'info', say: 'どの音を重ねるかが、だいじ。', title: 'コード（和音）と根音',
+      body: '高さのちがう音を同時に鳴らしたものを<span class="term">和音</span>といい、ポップスでは<span class="term">コード</span>と呼びます。基本は、音階の音を<b>1つおきに3つ重ねた</b><span class="term">三和音</span>です。たとえばドから1つおきに「ド・ミ・ソ」。<br>そのもとになった音（ド）を<span class="term">根音（ルート）</span>といい、コードの名前になります。ド＝C なので、ド・ミ・ソは <b>C</b>（シー）というコードです。',
+      demos: [{ label: 'ド・ミ・ソを1つずつ', fn: function () { chord('C', { arp: true }); } }, { label: 'ド・ミ・ソを同時に（C）', fn: function () { chord('C'); } }] },
+    { type: 'task', widget: 'keys', target: [60, 64, 67], say: 'ドから、1つおきに押してみて。', title: 'Cコードの音を弾こう', goal: 'ドから<b>1つおき</b>に、3つの白い鍵盤を順に押しましょう。',
+      ok: 'ド・ミ・ソ！ これが C コードの3つの音です。根音はド（C）。' },
+    { type: 'task', widget: 'keys', target: [67, 71, 74], oct: 2, say: '次は、ソから1つおき。', title: 'Gコードの音を弾こう', goal: '<b>ソ</b>から1つおきに、3つ押しましょう（右のほうの「レ」は、上のオクターブのレです）。',
+      ok: 'ソ・シ・レ。根音がソ（G）なので、G コードです。' },
+    { type: 'quiz', qs: [
+      { q: 'コード（三和音）の作り方として正しいのは？', ch: ['音階の音を1つおきに3つ重ねる', 'となりどうしの音を3つ重ねる', 'どの3つの音でもよい', '同じ音を3回鳴らす'], a: 0, why: 'ド・ミ・ソのように1つおきに重ねます。となりどうし（ド・レ・ミ）は、ぶつかって聴こえます。' },
+      { q: 'ファ・ラ・ド のコードの根音は？', ch: ['ファ', 'ラ', 'ド', 'ソ'], a: 0, why: '1つおきに重ねたもとの音（いちばん下に置いたとき下に来る音）がファ。だから F コードです。' },
+      { q: 'コードとして気持ちよく聴こえるのはどっち？', play: [{ label: 'A', fn: function () { EN.stop(); var t = EN.ctx().currentTime; [60, 62, 64].forEach(function (m) { EN.pluck(t, m, 1.5); }); } }, { label: 'B', fn: function () { chord('C'); } }], ch: ['B（ド・ミ・ソ）', 'A（ド・レ・ミ）'], a: 0 }] }
+  ], summary: 'コード＝和音。三和音は1つおきに3つ重ねる。根音（ルート）がコードの名前。', clear: 'コードの正体がわかったね！' },
+
+  { id: '4-2', ch: 4, w: 'gt', title: '4つのコードと長調・短調', steps: [
+    { type: 'talk', lines: ['ハ長調でよく使うコードを4つ覚えよう。C、F、G、Am。', 'このうちAmだけ、ちょっと切ない感じがするんだ。'] },
+    { type: 'info', say: '1つずつ鳴らしてみて。', title: 'C・F・G・Am',
+      body: '<b>C</b>（ド・ミ・ソ）、<b>F</b>（ファ・ラ・ド）、<b>G</b>（ソ・シ・レ）、<b>Am</b>（ラ・ド・ミ）。<br>C・F・G は明るく聴こえる<span class="term">メジャーコード（長三和音）</span>。Am は少し暗く切なく聴こえる<span class="term">マイナーコード（短三和音）</span>で、名前に「m」がつきます。<br>明るい響きが中心の曲を<span class="term">長調（メジャー）</span>、暗い響きが中心の曲を<span class="term">短調（マイナー）</span>といいます。この曲はハ長調です。',
+      demos: [{ label: 'C', fn: function () { chord('C'); } }, { label: 'F', fn: function () { chord('F'); } }, { label: 'G', fn: function () { chord('G'); } }, { label: 'Am', fn: function () { chord('Am'); } }] },
+    { type: 'quiz', qs: [
+      { q: '切ない（マイナー）響きはどっち？', play: [{ label: 'A', fn: function () { chord('Am'); } }, { label: 'B', fn: function () { chord('F'); } }], ch: ['A', 'B'], a: 0, why: 'Aは Am（ラ・ド・ミ）、Bは F（ファ・ラ・ド）です。' },
+      { q: 'Am の「m」は何をあらわす？', ch: ['マイナー（短三和音）', 'メジャー（長三和音）', 'メロディ', 'ミの音'], a: 0 },
+      { q: 'F コードの3つの音は？', ch: ['ファ・ラ・ド', 'ファ・ソ・ラ', 'ド・ミ・ソ', 'ソ・シ・レ'], a: 0, why: 'ファから1つおきに3つ。' }] }
+  ], summary: 'C・F・G はメジャー（明るい）、Am はマイナー（切ない）。この曲はハ長調。', clear: '4つのコードを覚えた！ 並べてみよう。' },
+
+  { id: '4-3', ch: 4, w: 'gt', title: 'コードをならべよう', steps: [
+    { type: 'talk', lines: ['コードを順番に並べたものを「コード進行」っていうんだ。', '1小節に1つずつ、4つ並べてみよう。'] },
+    { type: 'task', widget: 'chords', pal: ['C', 'F', 'G', 'Am'], clear: true, noVo: true, say: '小節をえらんで、下のコードを押してね。', title: 'コード進行を作ろう', goal: '4つの小節にコードを置き、「再生」で聴いてみましょう。<b>3種類以上</b>のコードを使います。',
+      check: function (cs) { if (cs.indexOf(null) >= 0) return [false, '']; var u = {}; cs.forEach(function (c) { u[c] = 1; }); return Object.keys(u).length >= 3 ? [true, 'コード進行ができた！ 並べる順番で、曲の流れが変わります。'] : [false, 'もう1種類、ちがうコードも使ってみよう。']; } },
+    { type: 'quiz', qs: [
+      { q: 'コードを順番に並べたものを何という？', ch: ['コード進行', '音階', 'リズム', '小節'], a: 0 },
+      { q: '「C → Am → F → G」はどれ？', play: [{ label: 'A', fn: function () { prog(['C', 'Am', 'F', 'G']); } }, { label: 'B', fn: function () { prog(['C', 'C', 'C', 'C']); } }], ch: ['A', 'B'], a: 0, why: 'Bは同じ C がずっと鳴っています。Aは響きが変わっていきます。' }] }
+  ], summary: 'コード進行＝コードを順番に並べたもの。', clear: 'いい流れ！' },
+
+  { id: '4-4', ch: 4, w: 'gt', title: '主和音で終わろう', steps: [
+    { type: 'talk', lines: ['メロディが主音のドで終わると落ち着いたよね。コードも同じなんだ。'] },
+    { type: 'info', say: '最後のコードを聴きくらべて。', title: '主和音',
+      body: '主音（ハ長調ではド）を根音にしたコードを<span class="term">主和音（トニック）</span>といいます。ハ長調では <b>C</b> です。コード進行を C で終わらせると「終わった」感じに、G で終わらせると「まだ続く」感じになります。',
+      demos: [{ label: 'C で終わる', fn: function () { prog(['F', 'G', 'C']); } }, { label: 'G で終わる', fn: function () { prog(['F', 'C', 'G']); } }] },
+    { type: 'task', widget: 'chords', pal: ['C', 'F', 'G', 'Am'], noVo: true, say: '最後の4小節目を C にしよう。', title: '4小節目を C で終わらせよう', goal: '4小節目を<b>C</b>（主和音）にしましょう。1小節目も C にすると、まとまりやすくなります。',
+      check: function (cs) { if (cs.indexOf(null) >= 0) return [false, '']; return cs[3] === 'C' ? [true, 'C で終わると落ち着きますね。']: [false, '4小節目を C にしてみよう。']; } },
+    { type: 'quiz', qs: [
+      { q: 'ハ長調の主和音は？', ch: ['C', 'G', 'Am', 'F'], a: 0 },
+      { q: '「まだ続く」感じがするのはどっち？', play: [{ label: 'A', fn: function () { prog(['F', 'C', 'G']); } }, { label: 'B', fn: function () { prog(['F', 'G', 'C']); } }], ch: ['A（G で終わる）', 'B（C で終わる）'], a: 0 }] }
+  ], summary: '主和音（トニック）＝主音が根音のコード。ハ長調では C。C で終わると落ち着く。', clear: 'コード進行に「終わり」ができた！' },
+
+  { id: '4-5', ch: 4, w: 'gt', title: 'メロディにコードをつけよう', steps: [
+    { type: 'talk', lines: ['いよいよ、きみのメロディにコードをつけるよ。', 'コツは、メロディの音がコードの中に入っていること。'] },
+    { type: 'info', say: '合うコードの探し方。', title: 'メロディとコードを合わせる',
+      body: '小節の頭（1拍目）で鳴っているメロディの音が、そのコードの3つの音に<b>入っている</b>と、よくなじみます。たとえば1拍目がミなら、ミをふくむ C（ド・ミ・ソ）や Am（ラ・ド・ミ）が合います。入っていないとにごって聴こえることがありますが、わざと使う場合もあります。' },
+    { type: 'task', widget: 'chords', pal: ['C', 'F', 'G', 'Am'], say: '各小節の下に、メロディの音が出てるよ。', title: 'きみのメロディにコードをつけよう', goal: '各小節の<b>1拍目のメロディの音</b>をふくむコードを選びましょう。4小節目は C がおすすめです。',
+      check: function (cs, song) { if (cs.indexOf(null) >= 0) return [false, '']; var bad = 0; for (var b = 0; b < 4; b++) { var n = (song.vo || []).filter(function (x) { return x.s === b * 16; })[0]; if (n && !hasPc(cs[b], n.p)) bad++; } return bad <= 1 ? [true, 'メロディとコードがなじみました！ 「つぎへ」で保存します。'] : [false, '1拍目のメロディの音がふくまれていない小節が ' + bad + ' つあります。']; } },
+    { type: 'quiz', qs: [
+      { q: '1拍目のメロディがソ。よくなじむコードは？', ch: ['C（ド・ミ・ソ）', 'F（ファ・ラ・ド）', 'Am（ラ・ド・ミ）', 'Dm（レ・ファ・ラ）'], a: 0, why: 'ソをふくむのは C（と G）です。' }] }
+  ], summary: '1拍目のメロディの音をふくむコードを選ぶと、なじみやすい。', clear: 'メロディにコードがついた！' },
+
+  { id: '4-6', ch: 4, w: 'gt', title: 'コードのリズム', steps: [
+    { type: 'talk', lines: ['同じコードでも、弾き方（刻み方）で感じが変わるんだ。いろいろ試してみて。'] },
+    { type: 'task', widget: 'crh', need: 2, say: '押すと、きみの曲で鳴るよ。', title: 'コードの刻み方を選ぼう', goal: '4つの刻み方のうち<b>2つ以上</b>を聴いてから、好きなものを選びましょう。' },
+    { type: 'quiz', qs: [
+      { q: '「1拍ごとにジャッ」と刻んでいるのはどっち？', play: [{ label: 'A', fn: function () { prog(['C', 'C'], { crh: 'quarter' }); } }, { label: 'B', fn: function () { prog(['C', 'C'], { crh: 'whole' }); } }], ch: ['A', 'B'], a: 0, why: 'Bは1小節に1回（全音符）です。' }] }
+  ], summary: 'コードは刻み方（リズム）でも曲の感じが変わる。', clear: 'ノリが決まった！' },
+
+  { id: '4-7', ch: 4, w: 'gt', title: '王道進行を使ってみよう', steps: [
+    { type: 'talk', lines: ['J-POPで、すごくよく使われるコード進行があるんだ。「王道進行」って呼ばれてる。', 'Em（ミ・ソ・シ）っていうコードも使うよ。'] },
+    { type: 'info', say: 'どこかで聴いたことあるでしょ？', title: '王道進行',
+      body: '<b>F → G → Em → Am</b> の流れを<span class="term">王道進行</span>と呼ぶことがあります。切なさと明るさがまざった響きで、J-POPのサビによく使われます。<br><b>Em</b>（ミ・ソ・シ）はマイナーコードです。',
+      demos: [{ label: '王道進行', fn: function () { prog(['F', 'G', 'Em', 'Am']); } }] },
+    { type: 'task', widget: 'chords', pal: ['C', 'F', 'G', 'Em', 'Am'], clear: true, noVo: true, save: false, say: 'ここは実験。きみの曲のコードは変わらないよ。', title: '王道進行を作ろう', goal: '<b>F → G → Em → Am</b> の順に置いて聴いてみましょう。',
+      check: function (cs) { return cs.join() === 'F,G,Em,Am' ? [true, 'これが王道進行。気に入ったら、次のレッスンで使ってもOKです。'] : [false, '']; } },
+    { type: 'quiz', qs: [
+      { q: 'Em の3つの音は？', ch: ['ミ・ソ・シ', 'ミ・ファ・ソ', 'ド・ミ・ソ', 'ミ・ラ・ド'], a: 0, why: 'ミから1つおきに3つ。' }] }
+  ], summary: '王道進行＝F → G → Em → Am。J-POPのサビによく使われる。', clear: '定番の進行も覚えたね。' },
+
+  { id: '4-8', ch: 4, w: 'gt', title: 'コードを完成させよう', steps: [
+    { type: 'talk', lines: ['最後に、きみの曲のコードを仕上げよう。Dm（レ・ファ・ラ）と Em も使っていいよ。'] },
+    { type: 'task', widget: 'chords', pal: ['C', 'Dm', 'Em', 'F', 'G', 'Am'], say: 'これが、きみの曲のコードになる。', title: 'きみの曲のコードを作ろう', goal: 'メロディに合わせて4つのコードを決めましょう。<b>4小節目は C</b>（主和音）で終わります。',
+      check: function (cs) { if (cs.indexOf(null) >= 0) return [false, '']; return cs[3] === 'C' ? [true, 'きみの曲のコードができた！ 「つぎへ」で保存します。'] : [false, '4小節目を C にしよう。']; } },
+    { type: 'quiz', qs: [
+      { q: 'この中でマイナーコードは？', ch: ['Dm', 'C', 'F', 'G'], a: 0 }] },
+    { type: 'talk', lines: ['いい響き！ メロディもコードも、きみの曲になってきた。', '最後のパーツはベース。ベースのところへ行っておいで。'] }
+  ], summary: 'きみの曲のコード進行が完成。', clear: '4章クリア！ きみの曲にコードが入った。' },
+
 
   ];
 })();

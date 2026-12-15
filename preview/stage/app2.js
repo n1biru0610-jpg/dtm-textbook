@@ -104,6 +104,13 @@
     '.kb .bk{position:absolute;top:0;width:36px;height:115px;border:0;border-radius:0 0 6px 6px;background:#16131C;z-index:2}',
     '.roll .cell{font-size:11px;font-weight:700;color:#121019;overflow:hidden}',
     '.roll .cell.tie{border-radius:0 6px 6px 0;opacity:.8}',
+    '.slot{min-height:96px;border-radius:12px;border:2px solid #3B3247;background:#221D2B;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px}',
+    '.slot b{font-size:28px;font-family:"Dela Gothic One",sans-serif;font-weight:400}',
+    '.slot small{font-size:13px;color:var(--sub)}',
+    '.slot .mel{color:#F2A541}',
+    '.slot.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}',
+    '.slot.ph{background:#2E2740}',
+    '.chb{flex-direction:column;height:62px;gap:0;justify-content:center}',
     '.clr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex-grow:1;text-align:center}',
     '.clr h3{font-size:36px!important}'
   ].join('\n');
@@ -117,6 +124,7 @@
     '<button type="button" id="lTalk" aria-live="polite"><span class="pt" id="lPt"></span><span><span class="nm" id="lNm"></span><span id="lTx"></span></span><span class="nx">クリックで次へ ▶</span></button>' +
     '<div id="lWork"></div>';
   appEl.appendChild(sSet); appEl.appendChild(sLes);
+  appEl.addEventListener('scroll', function () { if (appEl.scrollTop || appEl.scrollLeft) { appEl.scrollTop = 0; appEl.scrollLeft = 0; } });
   var $ = function (i) { return D.getElementById(i); };
 
   /* ---------- セットリスト ---------- */
@@ -406,6 +414,55 @@
     function chk() { if (!cb) return; var r = s.check ? s.check(out(), { bars: bars }) : [true]; cb(r[0], r[1]); }
     draw(); chk();
     return { destroy: function () { EN.stop(); }, commit: function () { if (s.save !== false) EN.song()[part] = out(); }, notes: out };
+  };
+
+  /* コードを小節に置く：pal=['C','F','G','Am'] */
+  function chTones(c) { return EN.CH[c].map(function (m) { return EN.note(m).ja; }).join('・'); }
+  WIDGETS.chords = function (w, s, cb) {
+    var song = EN.song(), bars = 4, pal = s.pal || ['C', 'F', 'G', 'Am'];
+    var cs = (s.clear ? [null, null, null, null] : (s.init || song.gt || []).slice(0, 4)); while (cs.length < 4) cs.push(null);
+    cs = cs.map(function (c) { return pal.indexOf(c) >= 0 ? c : null; });
+    var sel = cs.indexOf(null); if (sel < 0) sel = 0;
+    var slots = el('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px' }), sb = [];
+    function melIn(b) { return (song.vo || []).filter(function (x) { return x.s >= b * 16 && x.s < b * 16 + 16; }).map(function (x) { return EN.note(x.p).ja; }); }
+    for (var b = 0; b < bars; b++) (function (b) {
+      var x = el('button', { type: 'button', cls: 'slot' });
+      x.onclick = function () { sel = b; draw(); };
+      sb.push(x); slots.appendChild(x);
+    })(b);
+    var pr = el('div', { cls: 'row' });
+    pr.appendChild(el('span', { cls: 'meta', style: 'font-size:15px' }, 'コードを選ぶ →'));
+    pal.forEach(function (c) {
+      var x = el('button', { type: 'button', cls: 'btn chb' }, '<b style="font-size:20px">' + c + '</b><small style="font-weight:500;color:var(--sub)">' + chTones(c) + '</small>');
+      x.onclick = function () { cs[sel] = c; EN.voice(c).forEach(function (m, j) { EN.pluck(EN.ctx().currentTime + j * 0.015, m, 0.8); }); var nx = cs.indexOf(null); sel = nx >= 0 ? nx : Math.min(bars - 1, sel + 1); draw(); chk(); };
+      pr.appendChild(x);
+    });
+    function draw() { sb.forEach(function (x, b) { var c = cs[b], m = melIn(b); x.classList.toggle('sel', b === sel); x.innerHTML = '<small>' + (b + 1) + '小節目</small><b>' + (c || '？') + '</b><small>' + (c ? chTones(c) : 'えらんでね') + '</small>' + (s.showMel !== false && m.length ? '<small class="mel">メロディ：' + m.slice(0, 4).join(' ') + (m.length > 4 ? '…' : '') + '</small>' : ''); x.setAttribute('aria-label', (b + 1) + '小節目のコード：' + (c || 'まだ')); }); }
+    var row = el('div', { cls: 'row' });
+    function ph(st) { sb.forEach(function (x, b) { x.classList.toggle('ph', st >= 0 && Math.floor(st / 16) === b); }); }
+    row._ph = ph;
+    playBtns(row, function () { EN.play(EN.pat({ gt: cs.map(function (c) { return c || null; }), vo: s.noVo ? [] : song.vo, ba: [], dr: song.dr, crh: s.crh || song.crh || 'whole' }), function (st) { ph(st); }); });
+    w.appendChild(slots); w.appendChild(pr); w.appendChild(row);
+    function chk() { if (!cb) return; var r = s.check ? s.check(cs, song) : [cs.indexOf(null) < 0]; cb(r[0], r[1]); }
+    draw(); chk();
+    return { destroy: function () { EN.stop(); }, commit: function () { if (s.save !== false) EN.song().gt = cs.map(function (c) { return c || 'C'; }); } };
+  };
+  /* コードのリズムを選ぶ */
+  var CRN = { whole: ['全音符', '1小節に1回、ジャーン'], half: ['2分音符', '1小節に2回'], quarter: ['4分音符', '1拍ごとにジャッ'], country: ['はずむ刻み', 'ジャッ・ジャッ・ジャ（カントリー風）'] };
+  WIDGETS.crh = function (w, s, cb) {
+    var song = EN.song(), cur = song.crh || 'whole', picked = {};
+    var r = el('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px' }), bs = {};
+    Object.keys(CRN).forEach(function (k) {
+      var b = el('button', { type: 'button', cls: 'slot' }, '<b style="font-size:20px">' + CRN[k][0] + '</b><small>' + CRN[k][1] + '</small><small class="mel">' + PLAY_SVG + ' 押すと聴ける</small>');
+      b.onclick = function () { cur = k; picked[k] = 1; draw(); EN.play(EN.pat({ crh: k, vo: s.noVo ? [] : song.vo, ba: [] })); chk(); };
+      bs[k] = b; r.appendChild(b);
+    });
+    function draw() { Object.keys(bs).forEach(function (k) { bs[k].classList.toggle('sel', k === cur); bs[k].setAttribute('aria-pressed', String(k === cur)); }); }
+    var row = el('div', { cls: 'row' }); var sb = el('button', { type: 'button', cls: 'btn' }, STOP_SVG + '止める'); sb.onclick = function () { EN.stop(); }; row.appendChild(sb);
+    w.appendChild(r); w.appendChild(row);
+    function chk() { if (cb) { var n = Object.keys(picked).length; cb(n >= (s.need || 2), n >= (s.need || 2) ? '「' + CRN[cur][0] + '」に決定。同じコードでも、刻み方で曲の感じが変わりますね。' : ''); } }
+    draw(); chk();
+    return { destroy: function () { EN.stop(); }, commit: function () { EN.song().crh = cur; } };
   };
   /* テンポを決める */
   WIDGETS.tempo = function (w, s, cb) {
