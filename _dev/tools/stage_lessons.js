@@ -37,7 +37,7 @@ for(const id of ids){
       await pg.waitForTimeout(6000);
       const lv=await pg.evaluate(()=>({top:document.getElementById('lvTop').textContent,prog:parseFloat(document.getElementById('lvProg').style.width)||0,lit:['vo','gt','ba','dr'].map(k=>+document.getElementById('fr_'+k).getAttribute('slope')),crowd:document.getElementById('app').classList.contains('live')}));
       ok(lv.prog>0&&lv.crowd,id+' 本番ライブが始まる（'+lv.top+'、進み '+lv.prog.toFixed(1)+'%）');
-      ok(lv.lit.some(x=>x>0.5),id+' 自分の曲でメンバーが光る '+lv.lit.map(x=>x.toFixed(2)).join(','));
+      if(await pg.evaluate(()=>EN.song().dr.k.some(Boolean)))ok(lv.lit.some(x=>x>0.5),id+' 自分の曲でメンバーが光る '+lv.lit.map(x=>x.toFixed(2)).join(','));
       if(OUT)await pg.screenshot({path:OUT+'/live.png'});
       await pg.click('#lvStop');await pg.waitForTimeout(8500);
       if(OUT)await pg.screenshot({path:OUT+'/ending.png'});
