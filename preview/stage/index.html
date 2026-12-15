@@ -136,6 +136,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <h1 class="dela">はじめての<br>ステージ</h1>
 <button type="button" class="pri" id="startBtn"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 L21 12 L6 21 Z" fill="#121019"/></svg>スタート</button>
 <span class="meta">音が出ます。スピーカーかイヤホンを用意してね。</span>
+<button type="button" class="ghost" id="contBtn" hidden>つづきから（セットリスト）</button>
 <span id="ver"></span>
 </section>
 
@@ -201,7 +202,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 </div></div>
 <script>
-var VER='0.10.0',BUILD='2026.12.13 05:40';
+var VER='0.11.0',BUILD='2026.12.15 13:30';
 document.getElementById('ver').textContent='v'+VER+' ・ '+BUILD;
 var $=function(i){return document.getElementById(i)};
 var app=$('app');
@@ -237,6 +238,8 @@ function fmt(x){x=Math.max(0,x);return Math.floor(x/60)+':'+String(Math.floor(x%
 
 /* タイトル → 字幕 */
 var subT=[];
+try{if(localStorage.getItem('stage-1-2')||localStorage.getItem('stage-prog'))$('contBtn').hidden=false}catch(e){}
+$('contBtn').onclick=function(){load();try{ac.resume()}catch(e){}window.showSet()};
 $('startBtn').onclick=function(){
   load();try{ac.resume()}catch(e){}
   show('sSub');
@@ -372,9 +375,10 @@ function rehUI(){var m=MS[mN];$('rehSt').textContent='1-2 リハーサル　お�
   KEYS.forEach(function(k){var b=$('m_'+k);b.classList.toggle('off',!!MUTE[k]);b.setAttribute('aria-pressed',String(!!MUTE[k]));b.setAttribute('aria-label',b.textContent+(MUTE[k]?'（消えている。押すと戻る）':'（押すと消える）'))})}
 function check(){if(mDone)return;var m=MS[mN];if(m.ok()){mDone=true;$('rehFb').textContent=m.fb;$('rehNext').hidden=false;$('rehNext').textContent=mN<MS.length-1?'つぎのお題へ':'つぎへ';setTimeout(function(){try{$('rehNext').focus({preventScroll:true})}catch(e){}},200)}}
 KEYS.forEach(function(k){$('m_'+k).onclick=function(){MUTE[k]=!MUTE[k];gn[k]&&gn[k].gain.setTargetAtTime(MUTE[k]?0:1,ac.currentTime,0.03);rehUI();check()}});
-$('rehNext').onclick=function(){if(mN<MS.length-1){mN++;mDone=false;$('rehFb').textContent='';$('rehNext').hidden=true;rehUI();check();return}
+var rehNextFn=$('rehNext').onclick=function(){if(mN<MS.length-1){mN++;mDone=false;$('rehFb').textContent='';$('rehNext').hidden=true;rehUI();check();return}
   stopAll();litStatic({vo:1,gt:.25,ba:.25,dr:.25});
-  talk(['わかった？ 曲は、この4つでできてる。','じゃあ、いっしょに新しい曲をつくろう。','まずは、ドラムの人と「リズム」から！'],function(){show('sReh');$('rehSt').textContent='1-2 リハーサル　クリア';$('rehMs').textContent='第2章「リズムをつくろう」へ';$('rehFb').textContent='（第2章は準備中）';$('rehHint').textContent='';$('rehNext').hidden=true;$('rehLive').hidden=false;KEYS.forEach(function(k){$('m_'+k).hidden=true});try{localStorage.setItem('stage-1-2','1')}catch(e){}})};
+  talk(['わかった？ 曲は、この4つでできてる。','じゃあ、いっしょに新しい曲をつくろう。','まずは、ドラムの人と「リズム」から！'],function(){show('sReh');$('rehSt').textContent='1-2 リハーサル　クリア';$('rehMs').textContent='第2章「リズムをつくろう」へ';$('rehFb').textContent='';$('rehHint').textContent='';$('rehNext').hidden=false;$('rehNext').textContent='セットリストへ';$('rehNext').onclick=function(){KEYS.forEach(function(k){$('m_'+k).hidden=false});rehNextOrig();window.showSet()};$('rehLive').hidden=false;KEYS.forEach(function(k){$('m_'+k).hidden=true});try{localStorage.setItem('stage-1-2','1')}catch(e){}})};
+var rehNextOrig=function(){$('rehNext').onclick=rehNextFn};
 $('rehLive').onclick=function(){KEYS.forEach(function(k){$('m_'+k).hidden=false});cam('ready');show('sStage')};
 var LOOP=[67.0,89.33];
 var BOX={dr:[530,150,750,300],vo:[575,300,705,630],gt:[270,270,470,570],ba:[820,270,1020,570]};
@@ -391,5 +395,9 @@ function rehLoop(){if(!src.length)return;var raw=ac.currentTime-t0,L=LOOP[1]-LOO
   light();pose(el);raf=requestAnimationFrame(rehLoop)}
 
 </script>
+<script src="portraits.js"></script>
+<script src="engine.js"></script>
+<script src="lessons.js"></script>
+<script src="app2.js"></script>
 </body>
 </html>

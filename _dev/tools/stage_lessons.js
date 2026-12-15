@@ -1,0 +1,59 @@
+// レッスンを最初から最後まで自動で通すテスト：node stage_lessons.js <章番号> [スクショ先]
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+const CH=+(process.argv[2]||2),OUT=process.argv[3]||'';
+// 作業のこたえ（格子：段ごとに 16文字）
+const SOL={
+ '2-4':{k:'x...x...x...x...'},'2-5':{s:'....x.......x...'},'2-6':{h:'x.x.x.x.x.x.x.x.'},
+ '2-7':{k:'x.....x.x.......'},'2-8':{h:'..x...x...x...x.'},'2-9':{k:'x.......x.......',s:'....x...........',h:'x.x.x.x.x.x.....'}
+};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});let ng=0;const ok=(c,m)=>{console.log((c?'OK ':'NG ')+m);if(!c)ng++};
+const pg=await b.newPage({viewport:{width:1440,height:900}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.route(/fonts\.g/,r=>r.abort());
+await pg.addInitScript(()=>{try{localStorage.setItem('stage-1-1','1');localStorage.setItem('stage-1-2','1')}catch(e){}});
+await pg.goto('http://localhost:8765/preview/stage/'+(CH>2?'?all':''));await pg.waitForTimeout(600);
+ok(await pg.evaluate(()=>!document.getElementById('contBtn').hidden),'タイトルに「つづきから」');
+await pg.click('#contBtn');await pg.waitForTimeout(900);
+ok(await pg.evaluate(()=>document.getElementById('sSet').classList.contains('on')),'セットリストが出る');
+if(OUT)await pg.screenshot({path:OUT+'/set.png'});
+const ids=await pg.evaluate(c=>LESSONS.filter(l=>l.ch===c).map(l=>l.id),CH);
+for(const id of ids){
+  const btn=await pg.$('.lsn[data-id="'+id+'"]');ok(btn&&!(await btn.isDisabled()),id+' が開ける');
+  await btn.click();await pg.waitForTimeout(500);
+  let guard=0,shots=0;
+  while(guard++<60){
+    const st=await pg.evaluate(()=>{const w=document.getElementById('lWork');return {talk:w.classList.contains('talkonly'),clr:!!w.querySelector('.clr'),qz:!!w.querySelector('.qz'),h:(w.querySelector('h3')||{}).textContent||'',next:(()=>{const n=document.getElementById('lNext');return n?!n.disabled:null})()}});
+    if(st.clr)break;
+    if(st.talk){await pg.click('#lTalk');await pg.waitForTimeout(120);continue}
+    if(st.qz){
+      const ans=await pg.evaluate(id=>{const L=LESSONS.find(l=>l.id===id);const q=document.querySelector('.qz .q').innerHTML;for(const s of L.steps)if(s.type==='quiz')for(const x of s.qs)if(x.q===q)return x.ch[x.a];return null},id);
+      ok(!!ans,id+' クイズ「'+(await pg.evaluate(()=>document.querySelector('.qz .q').textContent)).slice(0,24)+'」');
+      const chs=await pg.$$('.qz .ch');for(const c of chs){if((await c.textContent())===ans){await c.click();break}}
+      await pg.waitForTimeout(150);ok(await pg.evaluate(()=>!document.getElementById('lNext').disabled),id+' 正解で次へ進める');
+      await pg.click('#lNext');await pg.waitForTimeout(200);continue}
+    // 作業
+    const w0=await pg.evaluate(id=>{const L=LESSONS.find(l=>l.id===id);const s=L.steps.find(s=>s.type==='task'&&document.querySelector('#lWork h3')&&document.querySelector('#lWork h3').textContent===s.title);return s?s.widget:null},id);
+    if(st.next===false||(w0==='drums'&&SOL[id])){
+      const w=await pg.evaluate(id=>{const L=LESSONS.find(l=>l.id===id);const s=L.steps.find(s=>s.type==='task'&&document.querySelector('#lWork h3').textContent===s.title);return s?s.widget:null},id);
+      if(w==='drums'&&SOL[id]){
+        for(const r of Object.keys(SOL[id])){const want=SOL[id][r];
+          await pg.evaluate(([r,want])=>{const lb={k:'キック',s:'スネア',h:'ハイハット'}[r];const cells=[...document.querySelectorAll('.grid .cell')].filter(c=>c.getAttribute('aria-label').startsWith(lb));cells.forEach((c,i)=>{const on=c.classList.contains('on');if(on!==(want[i]==='x')&&!c.disabled)c.click()})},[r,want]);}
+      } else if(w==='count'){
+        await pg.click('#lWork .btn.play');
+        for(let i=0;i<6;i++){await pg.evaluate(()=>new Promise(res=>{const c=EN.ctx();const bar=60/EN.song().bpm*4;(function lp(){const t=c.currentTime-EN.t0();const ph=((t%bar)+bar)%bar;if(t>0&&ph<0.03){[...document.querySelectorAll('#lWork .btn')].find(b=>/1拍目/.test(b.textContent)).click();setTimeout(res,300)}else requestAnimationFrame(lp)})()}))}
+      }
+      await pg.waitForTimeout(200);
+      const en=await pg.evaluate(()=>!document.getElementById('lNext').disabled);ok(en,id+' 作業「'+st.h+'」ができる');
+      if(OUT&&shots++<1)await pg.screenshot({path:OUT+'/'+id+'.png'});
+      if(!en)break;
+    } else if(OUT&&shots++<1)await pg.screenshot({path:OUT+'/'+id+'.png'});
+    // 再生ボタンが動くか（1回だけ）
+    const pb=await pg.$('#lWork .btn.play');if(pb){await pb.click();await pg.waitForTimeout(500);const r=await pg.evaluate(()=>EN.playing());ok(r,id+' 再生できる');await pg.evaluate(()=>EN.stop())}
+    await pg.click('#lNext');await pg.waitForTimeout(200);
+  }
+  ok(await pg.evaluate(()=>!!document.querySelector('#lWork .clr')),id+' クリア');
+  ok(await pg.evaluate(id=>STG.isDone(id),id),id+' 記録される');
+  await pg.click('#lBack');await pg.waitForTimeout(500);
+}
+const song=await pg.evaluate(()=>EN.song());
+ok(song.bpm>=80&&song.bpm<=130,'曲のテンポ '+song.bpm);
+if(CH===2){const kk=song.dr.k.slice(0,16).map(x=>x?'x':'.').join('');ok(kk==='x.....x.x.......','曲のドラム（2-7で作ったもの）が保存されている '+kk+' s='+song.dr.s.slice(0,16).map(x=>x?'x':'.').join(''));}
+ok(errs.length===0,'エラー0件 '+errs.join(' | '));console.log(ng?'結果：NGあり':'結果：すべてOK');await b.close()})()
