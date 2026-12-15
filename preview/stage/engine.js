@@ -94,6 +94,12 @@ var EN = (function () {
   function newSong() {
     return { bpm: 100, bars: 4, dr: { k: [], s: [], h: [] }, vo: [], gt: ['C', 'C', 'C', 'C'], crh: 'whole', ba: [], blocks: [] };
   }
+  var BLK = { intro: { n: 'イントロ', p: { dr: 1, vo: 0, gt: 1, ba: 1 } }, a: { n: 'Aメロ', p: { dr: 1, vo: 1, gt: 0, ba: 1 } }, b: { n: 'Bメロ', p: { dr: 0, vo: 1, gt: 1, ba: 1 } }, sabi: { n: 'サビ', p: { dr: 1, vo: 1, gt: 1, ba: 1 } }, outro: { n: 'アウトロ', p: { dr: 1, vo: 0, gt: 1, ba: 0 } } };
+  function blocks() { if (!SONG.blocks || !SONG.blocks.seq) { var parts = {}; for (var k in BLK) parts[k] = JSON.parse(JSON.stringify(BLK[k].p)); SONG.blocks = { parts: parts, seq: ['intro', 'a', 'b', 'sabi', 'outro'] }; } return SONG.blocks; }
+  function songPat(seq, parts) { /* ブロックを並べた曲（各ブロック＝4小節） */
+    var bm = []; seq.forEach(function (k) { var pp = parts[k] || BLK[k].p; for (var i = 0; i < 4; i++) bm.push({ dr: !pp.dr, vo: !pp.vo, gt: !pp.gt, ba: !pp.ba }); });
+    return { bars: seq.length * 4, mat: 4, bpm: SONG.bpm, dr: SONG.dr, vo: SONG.vo, gt: SONG.gt, crh: SONG.crh, ba: SONG.ba, bm: bm };
+  }
   var SONG = null;
   function load() { try { SONG = JSON.parse(localStorage.getItem('stage-song') || 'null'); } catch (e) {} if (!SONG || !SONG.dr) SONG = newSong(); return SONG; }
   function save() { try { localStorage.setItem('stage-song', JSON.stringify(SONG)); } catch (e) {} }
@@ -102,7 +108,7 @@ var EN = (function () {
   var timer = 0, st = null, onStep = null, stepIdx = 0, nextT = 0, cur = null, loopN = 0, endCb = null;
   function stepDur(p) { return 60 / p.bpm / 4; }
   function sched(p, i, t) {
-    var n = p.bars * 16, s = i % n, bar = Math.floor(s / 16), d = stepDur(p), m = p.mute || {};
+    var n = p.bars * 16, s0 = i % n, bar0 = Math.floor(s0 / 16), s = p.mat ? s0 % (p.mat * 16) : s0, bar = Math.floor(s / 16), d = stepDur(p), m = (p.bm && p.bm[bar0]) || p.mute || {};
     if (!m.dr && p.dr) {
       if (p.dr.k && p.dr.k[s]) kick(t);
       if (p.dr.s && p.dr.s[s]) snare(t);
@@ -115,6 +121,7 @@ var EN = (function () {
     }
     if (!m.ba && p.ba) p.ba.forEach(function (x) { if (x.s === s) bass(t, x.p, x.l * d * 0.92); });
     if (p.click && s % 4 === 0) click(t, s % 16 === 0);
+    if (p.onBar && s0 % 16 === 0) { var w0 = Math.max(0, (t - ctx.currentTime) * 1000); (function (b) { setTimeout(function () { if (cur === p) p.onBar(b); }, w0); })(bar0); }
   }
   function play(p, cb, opts) {
     stop(); A(); cur = p; onStep = cb || null; opts = opts || {};
@@ -143,7 +150,7 @@ var EN = (function () {
   return {
     A: A, ctx: function () { return A(); }, t0: function () { return st; }, stepDur: function (p) { return stepDur(p || cur); }, kick: kick, snare: snare, hat: hat, click: click, lead: lead, pluck: pluck, bass: bass,
     CH: CH, ROOT: ROOT, voice: voice, CRH: CRH, play: play, stop: stop, playing: playing, rms: rms, note: note,
-    song: function () { return SONG; }, save: save, reset: function () { SONG = newSong(); save(); return SONG; }, blank: blank,
+    song: function () { return SONG; }, BLK: BLK, blocks: blocks, songPat: songPat, save: save, reset: function () { SONG = newSong(); save(); return SONG; }, blank: blank,
     pat: function (o) { /* 自分の曲からパターンを作る（o で上書き） */
       var p = { bars: SONG.bars, bpm: SONG.bpm, dr: SONG.dr, vo: SONG.vo, gt: SONG.gt, crh: SONG.crh, ba: SONG.ba, mute: {} };
       for (var k in (o || {})) p[k] = o[k]; return p;

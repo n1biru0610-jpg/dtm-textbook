@@ -33,6 +33,16 @@ for(const id of ids){
   while(guard++<60){
     const st=await pg.evaluate(()=>{const w=document.getElementById('lWork');return {talk:w.classList.contains('talkonly'),clr:!!w.querySelector('.clr'),qz:!!w.querySelector('.qz'),h:(w.querySelector('h3')||{}).textContent||'',next:(()=>{const n=document.getElementById('lNext');return n?!n.disabled:null})()}});
     if(st.clr)break;
+    if(await pg.evaluate(()=>document.getElementById('sLv').classList.contains('on'))){
+      await pg.waitForTimeout(6000);
+      const lv=await pg.evaluate(()=>({top:document.getElementById('lvTop').textContent,prog:parseFloat(document.getElementById('lvProg').style.width)||0,lit:['vo','gt','ba','dr'].map(k=>+document.getElementById('fr_'+k).getAttribute('slope')),crowd:document.getElementById('app').classList.contains('live')}));
+      ok(lv.prog>0&&lv.crowd,id+' 本番ライブが始まる（'+lv.top+'、進み '+lv.prog.toFixed(1)+'%）');
+      ok(lv.lit.some(x=>x>0.5),id+' 自分の曲でメンバーが光る '+lv.lit.map(x=>x.toFixed(2)).join(','));
+      if(OUT)await pg.screenshot({path:OUT+'/live.png'});
+      await pg.click('#lvStop');await pg.waitForTimeout(8500);
+      if(OUT)await pg.screenshot({path:OUT+'/ending.png'});
+      ok(await pg.evaluate(()=>/やってみた/.test(document.getElementById('lvEnd').textContent)),id+' エンディング「やってみたいを、やってみたに」');
+      await pg.click('#lvDone');await pg.waitForTimeout(400);continue}
     if(st.talk){await pg.click('#lTalk');await pg.waitForTimeout(120);continue}
     if(st.qz){
       const ans=await pg.evaluate(id=>{const L=LESSONS.find(l=>l.id===id);const q=document.querySelector('.qz .q').innerHTML;for(const s of L.steps)if(s.type==='quiz')for(const x of s.qs)if(x.q===q)return x.ch[x.a];return null},id);
@@ -68,6 +78,8 @@ for(const id of ids){
         await pg.evaluate(cs=>{const sl=[...document.querySelectorAll('#lWork .slot')];cs.forEach((c,i)=>{sl[i].click();[...document.querySelectorAll('#lWork .chb')].find(b=>b.querySelector('b').textContent===c).click()})},CHO[h]||[]);
       } else if(w==='crh'){
         await pg.evaluate(()=>{const sl=[...document.querySelectorAll('#lWork .slot')];sl[2].click();sl[3].click()});
+      } else if(w==='arrange'){
+        await pg.evaluate(()=>{const bs=[...document.querySelectorAll('#lWork .btn')];['イントロ','Aメロ','Bメロ','サビ','サビ','アウトロ'].forEach(n=>bs.find(b=>b.textContent==='＋ '+n).click())});
       } else if(w==='count'){
         await pg.click('#lWork .btn.play');
         for(let i=0;i<6;i++){await pg.evaluate(()=>new Promise(res=>{const c=EN.ctx();const bar=60/EN.song().bpm*4;(function lp(){const t=c.currentTime-EN.t0();const ph=((t%bar)+bar)%bar;if(t>0&&ph<0.03){[...document.querySelectorAll('#lWork .btn')].find(b=>/1拍目/.test(b.textContent)).click();setTimeout(res,300)}else requestAnimationFrame(lp)})()}))}

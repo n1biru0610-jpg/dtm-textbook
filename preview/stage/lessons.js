@@ -23,6 +23,10 @@
   var BROWS = [48, 47, 45, 43, 41, 40, 38, 36];
   function rootPc(c) { return EN.CH[c][0] % 12; }
   function bassLine(list, o) { o = o || {}; var ba = []; list.forEach(function (c, b) { [0, 4, 8, 12].forEach(function (q) { ba.push({ s: b * 16 + q, l: 4, p: 36 + rootPc(c) }); }); }); EN.play(EN.pat({ bars: list.length, gt: list, ba: o.noBass ? [] : ba, vo: [], dr: o.dr || EN.song().dr, crh: 'whole' }), null, { loops: 1 }); }
+  function band(from) { /* 1章のバンドの曲（パート別の音源）を、from秒から8秒だけ */
+    EN.stop(); clearTimeout(window._bt); try { stopAll(); } catch (e) {}
+    load().then(function (ok) { if (!ok) return; play(from, null, null); window._bt = setTimeout(function () { try { stopAll(); } catch (e) {} }, 8000); });
+  }
   window.LESSONS = [
   /* ===== 2章 リズム ===== */
   { id: '2-1', ch: 2, w: 'dr', title: 'テンポとBPM', steps: [
@@ -327,6 +331,41 @@
       { q: 'キックとベースを同じタイミングで鳴らすと？', ch: ['低い音がまとまり、リズムがしっかりする', '音が高くなる', 'テンポが速くなる', 'メロディが聴こえなくなる'], a: 0 }] },
     { type: 'talk', lines: ['……これで、ドラム・メロディ・コード・ベース。4つそろったな。', 'あとは曲の形にして、本番だ。みんなのところへ戻ろう。'] }
   ], summary: 'キックとベースのタイミングをそろえると、リズムがしっかりする。', clear: '5章クリア！ きみの曲に4つの要素がそろった。' },
+  /* ===== 6章 曲の形と本番 ===== */
+  { id: '6-1', ch: 6, w: 'vo', title: '曲のブロックを知ろう', steps: [
+    { type: 'talk', lines: ['4つのパート、そろったね！ 聴かせてもらったよ。', 'でも、同じ4小節をくりかえすだけじゃ、まだ1曲にならない。', '曲は「ブロック」を並べてできてるんだ。'] },
+    { type: 'info', say: 'あのライブの曲で、聴いてみよう。', title: '曲のブロック',
+      body: '曲は、役割のちがう<span class="term">ブロック</span>を並べて作ります。J-POPでよくある形は、<b>イントロ</b>（前奏）→ <b>Aメロ</b>（歌いはじめ）→ <b>Bメロ</b>（サビへのつなぎ）→ <b>サビ</b>（いちばん盛り上がる）→ <b>アウトロ</b>（後奏）。<br>これは決まりではありません。Bメロがない曲や、サビから始まる曲もあります。',
+      demos: [{ label: 'Aメロ', fn: function () { band(23.0); } }, { label: 'Bメロ', fn: function () { band(44.65); } }, { label: 'サビ', fn: function () { band(67.0); } }] },
+    { type: 'quiz', qs: [
+      { q: 'あのライブの曲。サビはどれ？', play: [{ label: 'A', fn: function () { band(23.0); } }, { label: 'B', fn: function () { band(67.0); } }, { label: 'C', fn: function () { band(13.0); } }], ch: ['B', 'A', 'C'], a: 0, why: 'Bが全員で鳴って、いちばん盛り上がるサビ。AはAメロ、Cはイントロです。' },
+      { q: 'Bメロの役割としてよくあるのは？', ch: ['Aメロからサビへのつなぎ', '曲が始まる前の前奏', '曲の最後の後奏', 'いちばん盛り上がるところ'], a: 0 }] }
+  ], summary: '曲はブロックを並べてできている。J-POPでよくある形：イントロ→Aメロ→Bメロ→サビ→アウトロ。', clear: '曲の地図が見えてきた！' },
+
+  { id: '6-2', ch: 6, w: 'vo', title: '楽器を足して盛り上げよう', steps: [
+    { type: 'talk', lines: ['サビを盛り上げるコツは、サビの前を「少なめ」にしておくこと。', 'ずっと全員だと、サビが目立たないんだよね。'] },
+    { type: 'info', say: '音の数で、メリハリをつける。', title: '楽器の数でメリハリ',
+      body: 'ブロックごとに鳴らすパートを変えると、曲に<span class="term">メリハリ</span>が出ます。Aメロは楽器を少なめにして歌を聴かせ、サビは<b>全員で鳴らす</b>と、サビが盛り上がって聴こえます。このアプリでは、きみの4小節を使って、ブロックごとに鳴らすパートを選びます。' },
+    { type: 'task', widget: 'blocks', say: 'ブロックごとに、鳴らす人を選んで。', title: 'ブロックごとのパートを決めよう', goal: '<b>サビは4つ全部</b>、<b>Aメロは3つ以下</b>、<b>イントロはメロディなし</b>にしましょう。各ブロックの「聴く」で確かめられます。',
+      check: function (parts, cnt) { if (cnt('sabi') < 4) return [false, 'サビは4つ全部鳴らそう。']; if (cnt('a') > 3) return [false, 'Aメロは少なめ（3つ以下）にしよう。']; if (parts.intro.vo) return [false, 'イントロは歌の前。メロディは消しておこう。']; return [true, 'メリハリがついた！ サビで全員がそろうと、ぐっと盛り上がります。']; } },
+    { type: 'quiz', qs: [
+      { q: 'より盛り上がって聴こえるのはどっち？', play: [{ label: 'A', fn: function () { EN.play(EN.songPat(['sabi'], { sabi: { dr: 1, vo: 1, gt: 1, ba: 1 } }), null, { loops: 1 }); } }, { label: 'B', fn: function () { EN.play(EN.songPat(['a'], { a: { dr: 0, vo: 1, gt: 0, ba: 1 } }), null, { loops: 1 }); } }], ch: ['A', 'B'], a: 0, why: 'Aは4つ全部、Bはメロディとベースだけです。' }] }
+  ], summary: 'ブロックごとに鳴らすパートを変えると、メリハリが出る。サビは全員で。', clear: 'いい感じに盛り上がりそう！' },
+
+  { id: '6-3', ch: 6, w: 'vo', title: 'ブロックをならべて曲にしよう', steps: [
+    { type: 'talk', lines: ['じゃあ、ブロックを並べて、本番で演奏する1曲にしよう！'] },
+    { type: 'task', widget: 'arrange', clear: true, say: '好きな順番でいいよ。サビは2回でもOK。', title: '曲の流れを作ろう', goal: 'ブロックを<b>5〜8個</b>並べましょう。<b>イントロで始まり</b>、<b>Aメロとサビを入れて</b>、<b>アウトロかサビで終わる</b>ようにします。「曲を通して再生」で確かめましょう。',
+      check: function (seq) { if (seq.length < 5) return [false, '']; if (seq[0] !== 'intro') return [false, '最初はイントロにしよう。']; if (seq.indexOf('a') < 0 || seq.indexOf('sabi') < 0) return [false, 'Aメロとサビを入れよう。']; var l = seq[seq.length - 1]; if (l !== 'outro' && l !== 'sabi') return [false, '最後はアウトロかサビにしよう。']; return [true, 'きみの曲が1曲になった！ 「つぎへ」で保存します。']; } },
+    { type: 'quiz', qs: [
+      { q: '4小節のブロックを6つ並べた、BPM100 の曲。長さはだいたい？', ch: ['約58秒', '約24秒', '約2分半', '約10秒'], a: 0, why: '6 × 4小節 × 4拍 ＝ 96拍。BPM100 なら1拍0.6秒なので、約58秒。', hint: '1拍は 60 ÷ BPM 秒。' }] }
+  ], summary: 'ブロックを並べて1曲に。', clear: 'あとは本番だけ！' },
+
+  { id: '6-4', ch: 6, w: 'all', title: '本番：きみの曲でライブ', steps: [
+    { type: 'talk', who: 'vo', lines: ['いよいよ本番！', 'きみが作ったリズム、メロディ、コード、ベース。ぜんぶ、わたしたちが演奏する。', 'さあ、行こう！'] },
+    { type: 'live' },
+    { type: 'talk', who: 'vo', lines: ['最高のライブだった！ 作曲担当、これからもよろしくね。', 'ここまでで、基礎編はおしまい。ここから先は、もっと自由に作っていこう。'] }
+  ], summary: '基礎編クリア。リズム・メロディ・コード・ベース、曲の形まで、ひと通り自分で作りました。', clear: '基礎編クリア！ おめでとう！' },
+
 
 
 
